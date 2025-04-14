@@ -1,0 +1,19 @@
+.columns {
+
+    border: solid 1px #555555;
+}
+
+.markcan {
+    width: 60px;
+    height: 60px;
+    border: solid 1px #555555;
+}
+
+.label {
+    margin-bottom: 0;
+    font-weight: 700;
+}
+
+.cont {
+    display: inline-block;
+}

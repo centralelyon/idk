@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8">
+    <title>Project</title>
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="assets/css/normalize.css">
+    <link rel="stylesheet" href="assets/css/skeleton.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <link rel="icon" type="image/png" href="assets/images/favicon/favicon.ico">
+
+    <script src="assets/js/markCanvas.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/index.js"></script>
+</head>
+<body>
+
+<!-- Primary Page Layout
+–––––––––––––––––––––––––––––––––––––––––––––––––– -->
+<div class="container" style="margin-bottom: 5%;max-width: 100vw">
+    <div class="row" style="margin-top: 5%">
+        <div id="markCont" class="two columns" style="margin: 0%;height: 65vh;text-align: center">
+            <div>
+                <div class="cont">
+                    <p class="label"> Start</p>
+                    <canvas class="markcan" id="start"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> middle</p>
+                    <canvas class="markcan" id="middle"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> end</p>
+                    <canvas class="markcan" id="end"></canvas>
+                </div>
+            </div>
+            <div>
+                <div class="cont">
+                    <p class="label"> 0-90</p>
+                    <canvas class="markcan" id="angle1"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> 90-135</p>
+                    <canvas class="markcan" id="angle2"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> 135-180</p>
+                    <canvas class="markcan" id="angle3"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> 180-270</p>
+                    <canvas class="markcan" id="angle4"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> 270-359</p>
+                    <canvas class="markcan" id="angle5"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="ten columns" style="margin: 0%;text-align: center">
+            <canvas id="main" style="width: 100%; height: 100%">
+            </canvas>
+        </div>
+    </div>
+
+
+</div>
+
+
+</body>
+</html>
