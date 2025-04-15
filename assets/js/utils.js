@@ -13,3 +13,18 @@ function euclidian_dist(a, b) {
     }
     return Math.sqrt(sum)
 }
+
+function fakeFile(name) {
+    document.getElementById(name).click()
+}
+
+
+function isCanvasBlank(canvas) {
+    const context = canvas.getContext('2d');
+
+    const pixelBuffer = new Uint32Array(
+        context.getImageData(0, 0, canvas.width, canvas.height).data.buffer
+    );
+
+    return !pixelBuffer.some(color => color !== 0);
+}

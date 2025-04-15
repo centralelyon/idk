@@ -17,3 +17,15 @@
 .cont {
     display: inline-block;
 }
+
+.buttonImg {
+    width: 32px;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.buttonImg img {
+    width: 32px;
+    display: inline-block;
+    padding: 1px;
+}

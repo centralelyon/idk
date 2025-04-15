@@ -1,9 +1,14 @@
-const strokes = []
+let strokes = []
 
 let strokePoint;
 let currStroke = []
 let mouseDown = 0
+let currImg
+let viewDim
 
+let switchStrokes = true
+
+let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
 function docReady(fn) {
     // see if DOM is already available
@@ -95,7 +100,7 @@ function init() {
     can.onpointerdown = onMouseDown
     can.onpointermove = onMouseMove
     can.onpointerup = onMouseUp
-
+    document.getElementById("imgLoader").addEventListener("change", importImg);
     setup()
 }
 
@@ -109,10 +114,7 @@ function makeUpStuff(stroke) {
 
     for (let i = 1; i < points.length; i++) {
         let ang = get_orr(points[i - 1], points[i])
-
-        console.log(points[i - 1], points[i]);
-        console.log(ang);
-        orrs.push(ang)
+        orrs.push(ang + 360 % 360) //TODO: THis may be false
     }
 
 
@@ -131,8 +133,204 @@ function makeUpStuff(stroke) {
         speed.push(dist)
     }
 
-
     stroke.speed = speed
     stroke.orientation = orrs
+
+}
+
+function importImg(e) {
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+        purge()
+        loadImg(e.target.result);
+    }
+    reader.readAsDataURL(e.target.files[0]);
+}
+
+
+function purge() {
+    strokes = []
+
+    currStroke = []
+
+    let can = document.getElementById("main")
+
+    let cont = can.getContext('2d');
+
+    cont.clearRect(0, 0, can.width, can.height);
+}
+
+
+function loadImg(src) {
+
+    let im = new Image();
+    im.crossOrigin = "Anonymous";
+
+    im.onload = function () {
+        currImg = im
+        im.crossOrigin = "anonymous";
+        let can = document.getElementById("main")
+
+        let cont = can.getContext('2d');
+
+        // let rate = fixRatio2([im.width, im.height], [can.getBoundingClientRect().width, 9999])
+
+        let t = Math.round((im.height * can.getBoundingClientRect().width) / im.width)
+        viewDim = [can.getBoundingClientRect().width, t]
+
+        can.width = viewDim[0]
+        can.style.width = viewDim[0] + 'px';
+        can.style.height = viewDim[1] + "px"
+        can.height = viewDim[1]
+
+        cont.save()
+        cont.globalAlpha = 0.5
+
+
+        // cont.drawImage(im, 0, 0, rate[0], rate[1])
+        cont.drawImage(im, 0, 0, viewDim[0], viewDim[1]);
+        cont.restore()
+    };
+
+    im.src = src
+
+}
+
+function switchDisplay() {
+    switchStrokes = !switchStrokes
+
+    displayStrokes()
+}
+
+function displayStrokes() {
+
+    let can = document.getElementById("main")
+
+    let cont = can.getContext('2d');
+
+
+    cont.clearRect(0, 0, can.width, can.height);
+
+    if (switchStrokes) {
+
+        cont.beginPath();
+        cont.lineWidth = 1
+        for (let i = 0; i < strokes; i++) {
+
+
+            for (let j = 1; j < strokes[i].points.length; j++) {
+                cont.moveTo(...strokes[i].points[j - 1]);
+                cont.lineTo(...strokes[i].points[j]);
+                cont.stroke()
+            }
+
+
+        }
+        cont.closePath();
+    }
+}
+
+
+function displayMarks() {
+
+
+    for (let i = 0; i < canList.length; i++) {
+
+        let tcan = document.getElementById(canList[i]);
+
+
+        if (!isCanvasBlank(tcan)) {
+
+            let list = getMarksData(canList[i])
+            list.forEach(elem => {
+
+                let marks = elem.map(d => tcan);
+
+                drawList(marks, elem)
+            })
+
+        }
+
+    }
+
+}
+
+
+function getMarksData(type) {
+    let list = []
+
+    if (["middle", "start", "end"].indexOf(type) === -1) {
+        list = makeStrokeData(type)
+
+    } else if (["angle1", "angle2", "angle3", "angle4", "angle5"].indexOf(type) === -1) {
+        list = makeAngleData(type)
+
+    } else if (["still", "slow", "normal", "speeding", "racing"].indexOf(type) === -1) {
+    }
+
+    return list
+}
+
+
+function makeStrokeData(type) { //START MIDDLE END
+    let res = []
+
+    for (let j = 0; j < strokes.length; j++) {
+        let list = []
+
+        if (type !== "middle") {
+
+            for (let i = 0; i < strokes.length; i++) {
+                list.push(strokes[i][type]);
+            }
+        } else {
+            for (let i = 0; i < strokes.length; i++) {
+                let tlist = strokes[i].points
+                let t = Math.floor((tlist.length - 1) / 2);
+                list.push(strokes[i].points[t]);
+            }
+        }
+        res.push([...list]);
+    }
+    return res;
+}
+
+
+function makeAngleData(type) {
+    let res = []
+
+    let range = [[0, 90], [90, 135], [135, 180], [180, 270], [270, 359]]
+
+    let id = +type.slice(type.length - 1) - 1
+    for (let j = 0; j < strokes.length; j++) {
+        let list = strokes[j].orientation.filter(d => {
+            return d < range[id][0] && d > range[id][1]
+        })
+        res.push([...list]);
+    }
+    return res;
+}
+
+
+function makeSpeedData(type) {
+
+    let res = []
+
+
+    let refCan = document.getElementById("main")
+
+    let w = refCan.width
+
+    let range = [[0,w*0.01], [w*0.01, w*0.05], [w*0.05, w*0.015], [w*0.015, w*0.3], [w*0.3, w]]
+
+    let id = +type.slice(type.length - 1) - 1
+    for (let j = 0; j < strokes.length; j++) {
+        let list = strokes[j].speed.filter(d => {
+            return d < range[id][0] && d > range[id][1]
+        })
+        res.push([...list]);
+    }
+    return res;
 
 }
