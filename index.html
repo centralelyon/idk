@@ -84,22 +84,25 @@
             </div>
         </div>
     </div>
+        <div class="buttonsMain">
+            <div class="buttonImg" style="padding: 0;border: none">
+                <input type="file" name="img" id="imgLoader" style="display: none;"/>
+                <img src="assets/images/buttons/addimg.png" class="lightBorder"
+                     style="" onclick="fakeFile('imgLoader')"/>
+            </div>
+            <div class="buttonImg" style="padding: 0;border: none">
+                <input type="file" name="img" id="reset" style="display: none;"/>
+                <img src="assets/images/buttons/reset.png" class="lightBorder"
+                     style="" onclick="purge()"/>
+            </div>
+            <div class="buttonImg" style="padding: 0;border: none">
+                <input type="file" name="img" id="see" style="display: none;"/>
+                <img src="assets/images/buttons/hidden.png" class="lightBorder"
+                     style="" onclick="switchDisplay()"/>
+            </div>
+        </div>
     <div class="nine columns" style="margin: 0%;text-align: center">
-        <div class="buttonImg" style="padding: 0;border: none">
-            <input type="file" name="img" id="imgLoader" style="display: none;"/>
-            <img src="assets/images/buttons/addimg.png" class="lightBorder"
-                 style="" onclick="fakeFile('imgLoader')"/>
-        </div>
-        <div class="buttonImg" style="padding: 0;border: none">
-            <input type="file" name="img" id="reset" style="display: none;"/>
-            <img src="assets/images/buttons/reset.png" class="lightBorder"
-                 style="" onclick="purge()"/>
-        </div>
-        <div class="buttonImg" style="padding: 0;border: none">
-            <input type="file" name="img" id="see" style="display: none;"/>
-            <img src="assets/images/buttons/hidden.png" class="lightBorder"
-                 style="" onclick="switchDisplay()"/>
-        </div>
+
         <canvas id="main" style="width: 100%; height: 100%">
         </canvas>
     </div>

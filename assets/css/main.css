@@ -29,3 +29,11 @@
     display: inline-block;
     padding: 1px;
 }
+
+canvas:hover {
+}
+
+.draggedover {
+    border: 1px solid red;
+    background-color: rgba(50,50,50,0.1);
+}

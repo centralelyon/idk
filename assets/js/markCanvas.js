@@ -25,7 +25,7 @@ function onMouseDownMark(e) {
     markStrokePoint = [xy.x, xy.y];
     mouseDown = 1;
 
-     currCan = e.target
+    currCan = e.target
 
 }
 
@@ -49,26 +49,28 @@ function onMouseUpMark() {
 
     let id = currCan.getAttribute("id")
 
-    let list = []
-    if (id !== "middle") {
+    /*    let list = []
+        if (id !== "middle") {
 
-        for (let i = 0; i < strokes.length; i++) {
-            list.push(strokes[i][id]);
+            for (let i = 0; i < strokes.length; i++) {
+                list.push(strokes[i][id]);
+            }
+        } else {
+            for (let i = 0; i < strokes.length; i++) {
+                let tlist = strokes[i].points
+                let t = Math.floor((tlist.length-1) / 2);
+                list.push(strokes[i].points[t]);
+            }
         }
-    } else {
-        for (let i = 0; i < strokes.length; i++) {
-            let tlist = strokes[i].points
-            let t = Math.floor((tlist.length-1) / 2);
-            list.push(strokes[i].points[t]);
-        }
-    }
-    let marks = []
+        let marks = []
 
-    for (let i = 0; i < list.length; i++) {
-        marks.push(currCan);
-    }
+        for (let i = 0; i < list.length; i++) {
+            marks.push(currCan);
+        }*/
 
-drawList(marks,list)
+// drawList(marks,list)
+
+    updateMainCanvas()
     currCan = undefined
 }
 
@@ -86,7 +88,7 @@ function drawMark(cont, x, y) {
 }
 
 
-function drawList(marks,coords){
+function drawList(marks, coords) {
 
     let can = document.getElementById("main")
     let cont = can.getContext('2d');

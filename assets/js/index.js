@@ -10,6 +10,8 @@ let switchStrokes = true
 
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
+let taboo = 5
+
 function docReady(fn) {
     // see if DOM is already available
     if (document.readyState === "complete" || document.readyState === "interactive") {
@@ -102,8 +104,97 @@ function init() {
     can.onpointerup = onMouseUp
     document.getElementById("imgLoader").addEventListener("change", importImg);
     setup()
+
+    can.ondragover = function (e) {
+        e.preventDefault()
+        this.classList.add("draggedover");
+        // e.target.setAttribute("border", "1px solid red");
+    }
+
+    can.ondragleave = function (e) {
+        e.preventDefault()
+        this.classList.remove("draggedover");
+        // e.target.setAttribute("border", "1px solid red");
+    }
+
+
+    can.ondrop = function (e) {
+        e.preventDefault()
+        this.classList.remove("draggedover");
+        const file = e.dataTransfer.files[0];
+
+        if (file !== undefined) {
+            if (file.type === "image/png" || file.type === "image/jpeg") {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    purge()
+                    loadImg(e.target.result)
+
+                }
+                reader.readAsDataURL(file);
+            } else {
+                console.log(file);
+            }
+        }
+    }
+
+    enableDragOnMarks()
 }
 
+function enableDragOnMarks() {
+
+    let cans = document.querySelectorAll(".markcan")
+
+
+    cans.forEach(can => {
+
+        can.ondragover = function (e) {
+            e.preventDefault()
+
+            console.log()
+            this.classList.add("draggedover");
+        }
+
+        can.ondragleave = function (e) {
+            e.preventDefault()
+            this.classList.remove("draggedover");
+        }
+
+        can.ondrop = function (e) {
+            e.preventDefault()
+            this.classList.remove("draggedover");
+            const file = e.dataTransfer.files[0];
+
+
+            if (file !== undefined) {
+                if (file.type === "image/png" || file.type === "image/jpeg") {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        let im = new Image();
+                        im.crossOrigin = "Anonymous";
+                        im.onload = function () {
+
+                            let cont = can.getContext('2d');
+                            cont.drawImage(im, 0, 0, can.width, can.height);
+
+                            updateMainCanvas()
+                        }
+                        im.src = e.target.result
+                    }
+
+                    reader.readAsDataURL(file);
+                } else {
+                    console.log(file);
+                }
+            }
+
+        }
+    })
+
+
+}
 
 function makeUpStuff(stroke) {
 
@@ -114,7 +205,7 @@ function makeUpStuff(stroke) {
 
     for (let i = 1; i < points.length; i++) {
         let ang = get_orr(points[i - 1], points[i])
-        orrs.push(ang + 360 % 360) //TODO: THis may be false
+        orrs.push((ang + 360) % 360) //TODO: THis may be false
     }
 
 
@@ -214,21 +305,21 @@ function displayStrokes() {
 
     if (switchStrokes) {
 
-        cont.beginPath();
-        cont.lineWidth = 1
-        for (let i = 0; i < strokes; i++) {
 
+        for (let i = 0; i < strokes.length; i++) {
 
+            cont.beginPath();
+            cont.lineWidth = 1
             for (let j = 1; j < strokes[i].points.length; j++) {
                 cont.moveTo(...strokes[i].points[j - 1]);
                 cont.lineTo(...strokes[i].points[j]);
-                cont.stroke()
+
             }
-
-
+            cont.stroke()
+            cont.closePath();
         }
-        cont.closePath();
     }
+
 }
 
 
@@ -246,27 +337,27 @@ function displayMarks() {
             list.forEach(elem => {
 
                 let marks = elem.map(d => tcan);
-
                 drawList(marks, elem)
             })
 
         }
-
     }
-
 }
 
 
 function getMarksData(type) {
     let list = []
 
-    if (["middle", "start", "end"].indexOf(type) === -1) {
+    console.log(type);
+
+    if (["middle", "start", "end"].indexOf(type) !== -1) {
         list = makeStrokeData(type)
 
-    } else if (["angle1", "angle2", "angle3", "angle4", "angle5"].indexOf(type) === -1) {
+    } else if (["angle1", "angle2", "angle3", "angle4", "angle5"].indexOf(type) !== -1) {
         list = makeAngleData(type)
 
-    } else if (["still", "slow", "normal", "speeding", "racing"].indexOf(type) === -1) {
+    } else if (["still", "slow", "normal", "speeding", "racing"].indexOf(type) !== -1) {
+        list = makeSpeedData(type)
     }
 
     return list
@@ -303,12 +394,18 @@ function makeAngleData(type) {
     let range = [[0, 90], [90, 135], [135, 180], [180, 270], [270, 359]]
 
     let id = +type.slice(type.length - 1) - 1
+
+    console.log(range[id])
     for (let j = 0; j < strokes.length; j++) {
-        let list = strokes[j].orientation.filter(d => {
-            return d < range[id][0] && d > range[id][1]
-        })
-        res.push([...list]);
+
+
+        let indices = strokes[j].orientation.map((d, i) => (d > range[id][0] && d < range[id][1]) ? i : -1).filter(i => i >= 0)
+
+        let coords = indices.map(d => strokes[j].points[d])
+        res.push([...coords]);
     }
+
+
     return res;
 }
 
@@ -322,15 +419,31 @@ function makeSpeedData(type) {
 
     let w = refCan.width
 
-    let range = [[0,w*0.01], [w*0.01, w*0.05], [w*0.05, w*0.015], [w*0.015, w*0.3], [w*0.3, w]]
+    let range = [[0, w * 0.01], [w * 0.01, w * 0.05], [w * 0.05, w * 0.015], [w * 0.015, w * 0.3], [w * 0.3, w]]
 
-    let id = +type.slice(type.length - 1) - 1
+    let id = ["still", "slow", "normal", "speeding", "racing"].indexOf(type)
+
     for (let j = 0; j < strokes.length; j++) {
-        let list = strokes[j].speed.filter(d => {
-            return d < range[id][0] && d > range[id][1]
-        })
-        res.push([...list]);
+
+        let indices = strokes[j].speed.map((d, i) => (d > range[id][0] && d < range[id][1]) ? i : -1).filter(i => i >= 0)
+        let coords = indices.map(d => strokes[j].points[d])
+        res.push([...coords]);
     }
     return res;
 
+}
+
+function applyTaboo(indices) {
+    let res = (indices.length > 0 ? [indices[0]] : [])
+
+    for (let i = 1; i < indices.length; i++) {
+
+        for
+
+    }
+}
+
+function updateMainCanvas() {
+    displayStrokes()
+    displayMarks()
 }
