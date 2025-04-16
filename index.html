@@ -22,9 +22,26 @@
 
 <!-- Primary Page Layout
 –––––––––––––––––––––––––––––––––––––––––––––––––– -->
-<div class="container" style="margin-bottom: 5%;max-width: 100vw">
+<div class="container" style="margin-bottom: 5%;max-width: 100vw;width: 98vw;">
+    <div class="buttonsMain">
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="imgLoader" style="display: none;"/>
+            <img src="assets/images/buttons/addimg.png" class="lightBorder"
+                 style="" onclick="fakeFile('imgLoader')"/>
+        </div>
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="reset" style="display: none;"/>
+            <img src="assets/images/buttons/reset.png" class="lightBorder"
+                 style="" onclick="purge()"/>
+        </div>
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="see" style="display: none;"/>
+            <img src="assets/images/buttons/hidden.png" class="lightBorder"
+                 style="" onclick="switchDisplay()"/>
+        </div>
+    </div>
     <div class="row" style="margin-top: 5%">
-        <div id="markCont" class="three columns" style="margin: 0%;height: 65vh;text-align: center">
+        <div id="markCont" class="two columns" style=" overflow-x:auto;margin: 0%;height: 100vh;text-align: center">
             <div>
                 <div class="cont">
                     <p class="label"> Start</p>
@@ -61,52 +78,40 @@
                     <canvas class="markcan" id="angle5"></canvas>
                 </div>
             </div>
-        <div>
-            <div class="cont">
-                <p class="label"> still</p>
-                <canvas class="markcan" id="still"></canvas>
-            </div>
-            <div class="cont">
-                <p class="label"> slow</p>
-                <canvas class="markcan" id="slow"></canvas>
-            </div>
-            <div class="cont">
-                <p class="label"> normal</p>
-                <canvas class="markcan" id="normal"></canvas>
-            </div>
-            <div class="cont">
-                <p class="label"> speeding</p>
-                <canvas class="markcan" id="speeding"></canvas>
-            </div>
-            <div class="cont">
-                <p class="label"> racing</p>
-                <canvas class="markcan" id="racing"></canvas>
-            </div>
-        </div>
-    </div>
-        <div class="buttonsMain">
-            <div class="buttonImg" style="padding: 0;border: none">
-                <input type="file" name="img" id="imgLoader" style="display: none;"/>
-                <img src="assets/images/buttons/addimg.png" class="lightBorder"
-                     style="" onclick="fakeFile('imgLoader')"/>
-            </div>
-            <div class="buttonImg" style="padding: 0;border: none">
-                <input type="file" name="img" id="reset" style="display: none;"/>
-                <img src="assets/images/buttons/reset.png" class="lightBorder"
-                     style="" onclick="purge()"/>
-            </div>
-            <div class="buttonImg" style="padding: 0;border: none">
-                <input type="file" name="img" id="see" style="display: none;"/>
-                <img src="assets/images/buttons/hidden.png" class="lightBorder"
-                     style="" onclick="switchDisplay()"/>
+            <div>
+                <div class="cont">
+                    <p class="label"> still</p>
+                    <canvas class="markcan" id="still"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> slow</p>
+                    <canvas class="markcan" id="slow"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> normal</p>
+                    <canvas class="markcan" id="normal"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> speeding</p>
+                    <canvas class="markcan" id="speeding"></canvas>
+                </div>
+                <div class="cont">
+                    <p class="label"> racing</p>
+                    <canvas class="markcan" id="racing"></canvas>
+                </div>
             </div>
         </div>
-    <div class="nine columns" style="margin: 0%;text-align: center">
 
-        <canvas id="main" style="width: 100%; height: 100%">
-        </canvas>
+        <div class="seven columns" style="margin: 0%;width: 70%;text-align: center">
+
+            <canvas id="main" style="width: 100%; height: 100%">
+            </canvas>
+        </div>
+
+        <div class="three columns" style="margin: 0%; width:16.5%;height:100vh;text-align: center">
+
+        </div>
     </div>
-</div>
 
 
 </div>

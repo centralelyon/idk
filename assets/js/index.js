@@ -90,12 +90,12 @@ function draw(cont, x, y) {
 
 function init() {
 
-    let container = document.getElementById("markCont")
+    // let container = document.getElementById("markCont")
 
     let can = document.getElementById("main")
     let rect = can.getBoundingClientRect();
 
-    container.style.height = rect.height + "px";
+    // container.style.height = rect.height + "px";
     can.width = rect.width;
     can.height = rect.height;
 
@@ -348,8 +348,6 @@ function displayMarks() {
 function getMarksData(type) {
     let list = []
 
-    console.log(type);
-
     if (["middle", "start", "end"].indexOf(type) !== -1) {
         list = makeStrokeData(type)
 
@@ -405,7 +403,6 @@ function makeAngleData(type) {
         res.push([...coords]);
     }
 
-
     return res;
 }
 
@@ -414,33 +411,33 @@ function makeSpeedData(type) {
 
     let res = []
 
-
     let refCan = document.getElementById("main")
-
     let w = refCan.width
 
     let range = [[0, w * 0.01], [w * 0.01, w * 0.05], [w * 0.05, w * 0.015], [w * 0.015, w * 0.3], [w * 0.3, w]]
-
     let id = ["still", "slow", "normal", "speeding", "racing"].indexOf(type)
 
     for (let j = 0; j < strokes.length; j++) {
-
         let indices = strokes[j].speed.map((d, i) => (d > range[id][0] && d < range[id][1]) ? i : -1).filter(i => i >= 0)
         let coords = indices.map(d => strokes[j].points[d])
         res.push([...coords]);
     }
     return res;
-
 }
 
-function applyTaboo(indices) {
+//this filters indices,
+// it cannot be used to spread marks among strokes
+function applyTaboo(indices, n) {
     let res = (indices.length > 0 ? [indices[0]] : [])
+    let last = indices[0]
 
     for (let i = 1; i < indices.length; i++) {
 
-        for
-
+        if (last + n > indices[i]) {
+            res.push(indices[i])
+        }
     }
+    return res
 }
 
 function updateMainCanvas() {
