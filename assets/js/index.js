@@ -8,6 +8,8 @@ let viewDim
 
 let switchStrokes = true
 
+let paletteList = {}
+
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
 let taboo = 5
@@ -139,7 +141,18 @@ function init() {
         }
     }
 
-    enableDragOnMarks()
+    // enableDragOnMarks()
+
+    let cans = document.querySelectorAll(".markcan")
+
+
+    cans.forEach(can => {
+
+        can.onclick = function (e) {
+            loadEdit("", can.getAttribute("id"), {})
+
+        }
+    })
 }
 
 function enableDragOnMarks() {
@@ -151,8 +164,6 @@ function enableDragOnMarks() {
 
         can.ondragover = function (e) {
             e.preventDefault()
-
-            console.log()
             this.classList.add("draggedover");
         }
 
@@ -344,6 +355,41 @@ function displayMarks() {
     }
 }
 
+function displayMarksV2() {
+
+    for (const [key, value] of Object.entries(paletteList)) {
+
+        if (value.type === "all") {
+            let list = getMarksData(key); // a list per stroke
+
+            list.forEach(elem => {
+
+                let marks = elem.map(d => value.canvas);
+                drawList(marks, elem)
+            })
+
+        }
+    }
+
+
+    for (let i = 0; i < canList.length; i++) {
+
+        let tcan = document.getElementById(canList[i]);
+
+
+        if (!isCanvasBlank(tcan)) {
+
+            let list = getMarksData(canList[i])
+            list.forEach(elem => {
+
+                let marks = elem.map(d => tcan);
+                drawList(marks, elem)
+            })
+
+        }
+    }
+}
+
 
 function getMarksData(type) {
     let list = []
@@ -442,5 +488,6 @@ function applyTaboo(indices, n) {
 
 function updateMainCanvas() {
     displayStrokes()
-    displayMarks()
+    displayMarksV2()
+    // displayMarks()
 }

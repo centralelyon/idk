@@ -28,3 +28,16 @@ function isCanvasBlank(canvas) {
 
     return !pixelBuffer.some(color => color !== 0);
 }
+
+function cloneCanvas(canvas) {
+
+    let nCan = document.createElement('canvas');
+
+    let cont = nCan.getContext('2d');
+
+    nCan.width = canvas.width;
+    nCan.height = canvas.height;
+
+    cont.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+    return nCan;
+}

@@ -48,6 +48,10 @@ canvas:hover {
 }
 
 .draggedover {
-    border: 1px solid red;
-    background-color: rgba(50,50,50,0.1);
+    border: 1px solid red !important;
+    background-color: rgba(50,50,50,0.1) ;
+}
+
+.hidden {
+    display: none;
 }
