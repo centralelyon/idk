@@ -55,3 +55,14 @@ canvas:hover {
 .hidden {
     display: none;
 }
+
+.paletteLabel {
+    margin-bottom: 0;
+    font-weight: 700;
+
+}
+
+.palVal {
+    display: inline-block;
+    margin: 0;
+}

@@ -1,3 +1,5 @@
+let currPalette;
+
 function loadEdit(type, title, paletteData) {
 
     document.getElementById("strokeView").classList.add("hidden");
@@ -15,20 +17,52 @@ function loadEdit(type, title, paletteData) {
     // - change anchors settings
     // -
 
-    specControls.innerHTML = " <input id='OrdinalRange' value='0' type='range' min='0' max='10'> " +
+    specControls.innerHTML = "" +
+        // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
+        "<p class='paletteLabel'> Anchor X: </p>" +
         " <select id='anchorX'>" +
         "<option value='start'> start </option>" +
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
         "</select>" +
-
+        "<p class='paletteLabel'> Anchor Y: </p>" +
         " <select id='anchorY'>" +
         "<option value='start'> start </option>" +
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
-        "</select>";
+        "</select>" +
+        "<p class='paletteLabel'> Rotate: </p>" +
+        "<select id='rotate'>" +
+        "<option value='none'> None</option>" +
+        "<option value='snap'> Snap</option>" +
+        "<option value='encode'>Encode</option>" +
+        "</select>" +
+        "<p class='paletteLabel'> Size </p>" +
+        " <select id='paletteSize'>" +
+        "<option value='uniform' selected> uniform </option>" +
+        "<option value='encode'> encode </option>" +
+        "</select>" +
+
+        " <p  class='paletteLabel'> Size (%) : </p><input id='sizeVal' value='100' type='range' min='0' max='100' step='5'> <p class='palVal' id='palSIze'> 100</p>"
+
+
+    currPalette = {
+        anchorX: "start",
+        anchorY: "start",
+        rotate: "none",
+        paletteSize: "uniform",
+        sizeVal: "100",
+        paletteType: "all",
+        type: "all",
+        event: title
+    }
+
+    paletteList[title] = currPalette;
+
 
     container.append(specControls);
+
+    setPaletteEvents(title)
 
     let can = document.getElementById("paletteCan")
 
@@ -82,10 +116,7 @@ function loadEdit(type, title, paletteData) {
                                     event: id
                                 }
                             }
-
-
                         }
-
 
                         updateMainCanvas()
                     }
@@ -98,8 +129,6 @@ function loadEdit(type, title, paletteData) {
             }
         }
     }
-
-
 }
 
 
@@ -108,4 +137,34 @@ function switch2strokes() {
     document.getElementById("paletteView").classList.add("hidden");
     document.getElementById("strokeView").classList.remove("hidden");
 
-}                                                                                                    
+}
+
+
+function setPaletteEvents(id, params = {}) {
+
+    document.getElementById("anchorX").onchange = function () {
+        paletteList[id].anchorX = this.value;
+        updateMainCanvas()
+    }
+    document.getElementById("anchorY").onchange = function () {
+        paletteList[id].anchorY = this.value;
+        updateMainCanvas()
+    }
+    document.getElementById("rotate").onchange = function () {
+        paletteList[id].rotate = this.value;
+        updateMainCanvas()
+    }
+    document.getElementById("paletteSize").onchange = function () {
+        paletteList[id].paletteSize = this.value;
+        updateMainCanvas()
+    }
+
+    document.getElementById("sizeVal").oninput = function () {
+        paletteList[id].sizeVal = this.value;
+        updateMainCanvas()
+
+        document.getElementById("palSIze").innerHTML = this.value;
+
+    }
+
+}

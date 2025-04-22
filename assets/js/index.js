@@ -75,6 +75,8 @@ function onMouseUp() {
     makeUpStuff(strokes[strokes.length - 1])
 
     currStroke = []
+
+    updateMainCanvas()
 }
 
 
@@ -333,6 +335,7 @@ function displayStrokes() {
 
 }
 
+/*
 
 function displayMarks() {
 
@@ -354,40 +357,40 @@ function displayMarks() {
         }
     }
 }
+*/
 
 function displayMarksV2() {
 
     for (const [key, value] of Object.entries(paletteList)) {
-
-        if (value.type === "all") {
+        if (value.paletteType === "all") {
             let list = getMarksData(key); // a list per stroke
 
-            list.forEach(elem => {
+            list.forEach((elem,i) => {
 
                 let marks = elem.map(d => value.canvas);
-                drawList(marks, elem)
+                drawList(marks, elem, value,strokes[i])
             })
 
         }
     }
 
 
-    for (let i = 0; i < canList.length; i++) {
+    /*    for (let i = 0; i < canList.length; i++) {
 
-        let tcan = document.getElementById(canList[i]);
+            let tcan = document.getElementById(canList[i]);
 
 
-        if (!isCanvasBlank(tcan)) {
+            if (!isCanvasBlank(tcan)) {
 
-            let list = getMarksData(canList[i])
-            list.forEach(elem => {
+                let list = getMarksData(canList[i])
+                list.forEach(elem => {
 
-                let marks = elem.map(d => tcan);
-                drawList(marks, elem)
-            })
+                    let marks = elem.map(d => tcan);
+                    drawList(marks, elem)
+                })
 
-        }
-    }
+            }
+        }*/
 }
 
 
@@ -403,28 +406,28 @@ function getMarksData(type) {
     } else if (["still", "slow", "normal", "speeding", "racing"].indexOf(type) !== -1) {
         list = makeSpeedData(type)
     }
-
     return list
 }
 
 
 function makeStrokeData(type) { //START MIDDLE END
     let res = []
-
+    // console.log(type);
     for (let j = 0; j < strokes.length; j++) {
         let list = []
 
         if (type !== "middle") {
 
-            for (let i = 0; i < strokes.length; i++) {
-                list.push(strokes[i][type]);
-            }
+            // for (let i = 0; i < strokes.length; i++) {
+            // console.log(strokes[i]);
+            list.push(strokes[j][type]);
+            // }
         } else {
-            for (let i = 0; i < strokes.length; i++) {
-                let tlist = strokes[i].points
-                let t = Math.floor((tlist.length - 1) / 2);
-                list.push(strokes[i].points[t]);
-            }
+
+            let tlist = strokes[j].points
+            let t = Math.floor((tlist.length - 1) / 2);
+            list.push(strokes[j].points[t]);
+
         }
         res.push([...list]);
     }
@@ -487,6 +490,7 @@ function applyTaboo(indices, n) {
 }
 
 function updateMainCanvas() {
+
     displayStrokes()
     displayMarksV2()
     // displayMarks()
