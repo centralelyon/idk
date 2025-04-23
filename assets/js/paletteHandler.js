@@ -9,8 +9,15 @@ function loadEdit(type, title, paletteData) {
 
     let container = document.getElementById("paletteControls")
 
+    let t = document.querySelector("#paletteControls2")
+
+    if (t !== null) {
+        t.remove()
+    }
 
     let specControls = document.createElement("div");
+
+    specControls.setAttribute("id", "paletteControls2");
 
     //todo:
     // - change min and max of ordinal scales

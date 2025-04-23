@@ -98,6 +98,8 @@ function drawList(marks, coords, params = {}, stroke) {
 
         let w = marks[i].width;
         let h = marks[i].height;
+        let x = coords[i][0]
+        let y = coords[i][1]
 
         if (params?.paletteSize) {
             if (params?.paletteSize === "uniform") {
@@ -108,30 +110,48 @@ function drawList(marks, coords, params = {}, stroke) {
 
         let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, marks[i]);
 
+        x -= pt.x;
+        y -= pt.y;
+
         cont.save()
         if (params?.rotate) {
             if (params.rotate === "snap") {
                 let ang = getAngle(params, stroke) //TODO: this call of strokes may cause some issues
 
 
-                let tx = coords[i][0] - pt.x + w / 2
-                let ty = coords[i][1] - pt.y + h / 2
+                // let tx = coords[i][0] - pt.x// + w / 2
+                // let ty = coords[i][1] - pt.y //+ h / 2
+
+                let tx = coords[i][0]
+                let ty = coords[i][1]
 
                 cont.translate(tx, ty);
                 cont.rotate(ang * (Math.PI / 180));
+
+
+                cont.drawImage(marks[i], -pt.x, -pt.y, w, h)
                 cont.translate(-tx, -ty);
+
+
+                // cont.rotate(-ang * (Math.PI / 180));
+
+            }else {
+                cont.drawImage(marks[i], x, y, w, h)
             }
+
         }
 
-        cont.drawImage(marks[i], coords[i][0] - pt.x, coords[i][1] - pt.y, w, h)
+        // cont.drawImage(marks[i], x, y, w, h)
+
         cont.restore();
+        // cont.arc(x, y, 5, 0, 2 * Math.PI);
     }
 
 }
 
 
 function setAnchorPoint(anchorX, anchorY, percent, can) {
-    let padding = 0.05
+    let padding = 0.01
 
 
     if (!anchorY) {
@@ -185,5 +205,5 @@ function getAngle(params, stroke) {
     }
 
     rad = (rad + 360) % 360        //TODO: THis may be false
-    return rad  +90
+    return rad + 90
 }
