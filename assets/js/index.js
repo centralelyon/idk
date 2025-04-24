@@ -69,7 +69,8 @@ function onMouseUp() {
     strokes.push({
             start: currStroke[0],
             end: currStroke[currStroke.length - 1],
-            points: [...currStroke]
+            points: [...currStroke],
+            data: {}
         }
     )
     makeUpStuff(strokes[strokes.length - 1])
@@ -77,6 +78,7 @@ function onMouseUp() {
     currStroke = []
 
     updateMainCanvas()
+    fillStrokes()
 }
 
 
@@ -365,10 +367,10 @@ function displayMarksV2() {
         if (value.paletteType === "all") {
             let list = getMarksData(key); // a list per stroke
 
-            list.forEach((elem,i) => {
+            list.forEach((elem, i) => {
 
                 let marks = elem.map(d => value.canvas);
-                drawList(marks, elem, value,strokes[i])
+                drawList(marks, elem, value, strokes[i])
             })
 
         }
@@ -494,4 +496,75 @@ function updateMainCanvas() {
     displayStrokes()
     displayMarksV2()
     // displayMarks()
+}
+
+
+function fillStrokes() {
+
+
+    let cont = document.getElementById("strokeList")
+
+    cont.innerHTML = ``
+
+
+    for (let i = 1; i < strokes.length; i++) {
+        let tstroke = document.createElement("div")
+
+        tstroke.setAttribute("id", `stroke_${i}`)
+        tstroke.classList.add("strokeElem")
+        tstroke.classList.add("collapsible")
+
+
+        let tdat = document.createElement("div")
+
+        tdat.setAttribute("id", `tdat_${i}`)
+        tdat.classList.add("content")
+
+        for (const [key, value] of Object.entries(strokes[i].data)) {
+
+            tdat.innerHTML += "" +
+
+                "<div>" +
+                "<p class='dataKey label'>" + key + "</p>" +
+                "<p class='dataVal label'>" + value + "</p>" +
+                "</div>"
+        }
+
+
+        tdat.innerHTML += "<div class='buttonImg'>" +
+            "<img src='/assets/images/buttons/plus.png' id='dataStroke_"+i+"' class='lightBorder dataPlus'/> " +
+            " </div>"
+
+
+        tstroke.innerHTML = "" +
+            "<div class='label'>" +
+            "Stroke " + i +
+            "" +
+            "</div>" +
+            "<div class='buttonImg'>" +
+            "<img src='assets/images/buttons/del.png' class='lightBorder' >" +
+            /*           "<div>" +
+                       "<p style='font-weight: 600'> Data</p>" +
+                       "</div>" +*/
+            "</div>"
+
+        tstroke.append(tdat)
+
+        tstroke.onclick = function () {
+            this.classList.toggle("active");
+            let id = this.getAttribute("id").split("_")[1]
+
+            let content = document.getElementById("tdat_" + id)
+
+            if (content.style.display === "block") {
+                content.style.display = "none";
+            } else {
+                content.style.display = "block";
+            }
+        }
+
+
+        cont.appendChild(tstroke)
+    }
+
 }
