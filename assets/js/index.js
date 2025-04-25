@@ -507,7 +507,7 @@ function fillStrokes() {
     cont.innerHTML = ``
 
 
-    for (let i = 1; i < strokes.length; i++) {
+    for (let i = 0; i < strokes.length; i++) {
         let tstroke = document.createElement("div")
 
         tstroke.setAttribute("id", `stroke_${i}`)
@@ -519,6 +519,7 @@ function fillStrokes() {
 
         tdat.setAttribute("id", `tdat_${i}`)
         tdat.classList.add("content")
+        tdat.style.display = "none"
 
         for (const [key, value] of Object.entries(strokes[i].data)) {
 
@@ -532,7 +533,7 @@ function fillStrokes() {
 
 
         tdat.innerHTML += "<div class='buttonImg'>" +
-            "<img src='/assets/images/buttons/plus.png' id='dataStroke_"+i+"' class='lightBorder dataPlus'/> " +
+            "<img src='/assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
             " </div>"
 
 
@@ -550,21 +551,62 @@ function fillStrokes() {
 
         tstroke.append(tdat)
 
-        tstroke.onclick = function () {
-            this.classList.toggle("active");
-            let id = this.getAttribute("id").split("_")[1]
+        tstroke.onclick = function (e) {
+            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input")  && !e.target.matches("button")) {
+                this.classList.toggle("active");
+                let id = this.getAttribute("id").split("_")[1]
 
-            let content = document.getElementById("tdat_" + id)
+                let content = document.getElementById("tdat_" + id)
 
-            if (content.style.display === "block") {
-                content.style.display = "none";
-            } else {
-                content.style.display = "block";
+                if (content.style.display === "block") {
+                    content.style.display = "none";
+                } else {
+                    content.style.display = "block";
+                }
             }
         }
 
 
         cont.appendChild(tstroke)
     }
+}
+
+
+function toogleAdd(id) {
+
+    let cont = document.getElementById("tdat_" + id);
+
+    let form = document.createElement("div");
+    form.classList.toggle("formData");
+    form.setAttribute("id", `dataForm_${id}`);
+
+    form.innerHTML = `<input id="dataKey_${id}" type="text" value="">` +
+        `<input id="dataVal_${id}" type="text" value="">`+
+            `<button id="dataok_${id}" onclick="dataValidate(${id})"> ok</button>`
+
+    cont.appendChild(form)
+
+}
+
+
+function dataValidate(id) {
+
+    // let id = this.getAttribute("id").split("_")[1]
+
+    let key = document.getElementById("dataKey_" + id).value;
+    let val = document.getElementById("dataVal_" + id).value;
+
+
+    document.getElementById("dataForm_" + id).remove()
+
+
+    let dataCont = document.createElement("div");
+        dataCont.classList.add("dataCont");
+
+    dataCont.innerHTML = `<p style="font-weight: 700"> ${key} </p>` +
+        `<p> ${val} </p>`
+
+    document.getElementById("tdat_" + id).prepend(dataCont)
+
 
 }
