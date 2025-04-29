@@ -1,6 +1,6 @@
 let currPalette;
 
-function loadEdit(type, title, paletteData) {
+function loadEdit(type, title, paletteData = {}) {
 
     document.getElementById("strokeView").classList.add("hidden");
     document.getElementById("paletteView").classList.remove("hidden");
@@ -21,8 +21,11 @@ function loadEdit(type, title, paletteData) {
 
     //todo:
     // - change min and max of ordinal scales
-    // - change anchors settings
-    // -
+
+    let paletteKeys = Object.keys(paletteData);
+
+
+    let controlsId = ["anchorX", "anchorY", "rotate", "paletteSize", "sizeVal"];
 
     specControls.innerHTML = "" +
         // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
@@ -32,25 +35,30 @@ function loadEdit(type, title, paletteData) {
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
         "</select>" +
+
         "<p class='paletteLabel'> Anchor Y: </p>" +
         " <select id='anchorY'>" +
         "<option value='start'> start </option>" +
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
         "</select>" +
+
         "<p class='paletteLabel'> Rotate: </p>" +
         "<select id='rotate'>" +
         "<option value='none'> None</option>" +
         "<option value='snap'> Snap</option>" +
         "<option value='encode'>Encode</option>" +
         "</select>" +
+
         "<p class='paletteLabel'> Size </p>" +
         " <select id='paletteSize'>" +
         "<option value='uniform' selected> uniform </option>" +
         "<option value='encode'> encode </option>" +
         "</select>" +
 
-        " <p  class='paletteLabel'> Size (%) : </p><input id='sizeVal' value='100' type='range' min='0' max='100' step='5'> <p class='palVal' id='palSIze'> 100</p>"
+        " <p  class='paletteLabel'> Size (%) : </p>" +
+        "<input id='sizeVal' value='100' type='range' min='0' max='100' step='5'>" +
+        " <p class='palVal' id='palSIze'> 100</p>"
 
 
     currPalette = {
@@ -64,16 +72,30 @@ function loadEdit(type, title, paletteData) {
         event: title
     }
 
-    paletteList[title] = currPalette;
-
 
     container.append(specControls);
+
+    for (let i = 0; i < paletteKeys.length; i++) {
+        currPalette[paletteKeys[i]] = paletteData[paletteKeys[i]]
+        if (controlsId.indexOf(paletteKeys[i]) !== -1) {
+            let elem = document.getElementById(paletteKeys[i]);
+            elem.value = paletteData[paletteKeys[i]];
+        }
+
+    }
+
+    paletteList[title] = currPalette;
 
     setPaletteEvents(title)
 
     let can = document.getElementById("paletteCan")
 
     can.setAttribute("value", title)
+
+    if (paletteList[title].canvas) {
+        let cont = can.getContext("2d")
+        cont.drawImage(paletteList[title].canvas, 0, 0, can.width, can.height);
+    }
 
     can.ondragover = function (e) {
         e.preventDefault()

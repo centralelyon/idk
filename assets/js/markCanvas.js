@@ -20,6 +20,7 @@ function setup() {
 }
 
 function onMouseDownMark(e) {
+    e.preventDefault()
     let xy = getMousePos(e);
 
     markStrokePoint = [xy.x, xy.y];
@@ -41,11 +42,8 @@ function onMouseMoveMark(e) {
     }
 }
 
-function onMouseUpMark() {
-    mouseDown = 0
+function onMouseUpMark(e) {
 
-    markStrokePoint = []
-    markStroke = []
 
     let id = currCan.getAttribute("id")
 
@@ -70,10 +68,37 @@ function onMouseUpMark() {
 
 // drawList(marks,list)
 
+
+    currPalette = {
+        anchorX: "start",
+        anchorY: "start",
+        rotate: "none",
+        paletteSize: "uniform",
+        sizeVal: "100",
+        paletteType: "all",
+        type: "all",
+        event: id,
+        canvas: cloneCanvas(e.target),
+    }
+
+    if (!paletteList[id]) {
+        paletteList[id] = currPalette;
+    } else {
+        paletteList[id].canvas = cloneCanvas(e.target)
+    }
+
+
     updateMainCanvas()
     currCan = undefined
 }
 
+
+function resetMouseMove() {
+
+    mouseDown = 0
+    markStrokePoint = []
+    markStroke = []
+}
 
 function drawMark(cont, x, y) {
 
@@ -135,7 +160,7 @@ function drawList(marks, coords, params = {}, stroke) {
 
                 // cont.rotate(-ang * (Math.PI / 180));
 
-            }else {
+            } else {
                 cont.drawImage(marks[i], x, y, w, h)
             }
 

@@ -153,7 +153,15 @@ function init() {
     cans.forEach(can => {
 
         can.onclick = function (e) {
-            loadEdit("", can.getAttribute("id"), {})
+
+            if (markStroke.length === 0) {
+                let id = can.getAttribute("id")
+
+                loadEdit("", id, paletteList[id])
+                resetMouseMove()
+            } else {
+                resetMouseMove()
+            }
 
         }
     })
@@ -552,7 +560,7 @@ function fillStrokes() {
         tstroke.append(tdat)
 
         tstroke.onclick = function (e) {
-            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input")  && !e.target.matches("button")) {
+            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input") && !e.target.matches("button")) {
                 this.classList.toggle("active");
                 let id = this.getAttribute("id").split("_")[1]
 
@@ -580,9 +588,9 @@ function toogleAdd(id) {
     form.classList.toggle("formData");
     form.setAttribute("id", `dataForm_${id}`);
 
-    form.innerHTML = `<input id="dataKey_${id}" type="text" value="">` +
-        `<input id="dataVal_${id}" type="text" value="">`+
-            `<button id="dataok_${id}" onclick="dataValidate(${id})"> ok</button>`
+    form.innerHTML = `<input id="dataKey_${id}" placeholder="name" type="text" value="">` +
+        `<input id="dataVal_${id}" type="text" placeholder="value" value="">` +
+        `<button id="dataok_${id}" onclick="dataValidate(${id})"> ok</button>`
 
     cont.appendChild(form)
 
@@ -601,7 +609,7 @@ function dataValidate(id) {
 
 
     let dataCont = document.createElement("div");
-        dataCont.classList.add("dataCont");
+    dataCont.classList.add("dataCont");
 
     dataCont.innerHTML = `<p style="font-weight: 700"> ${key} </p>` +
         `<p> ${val} </p>`
