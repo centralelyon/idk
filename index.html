@@ -13,11 +13,13 @@
     <link rel="stylesheet" href="assets/css/main.css">
 
     <link rel="icon" type="image/png" href="assets/images/favicon/favicon.ico">
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
     <script src="assets/js/markCanvas.js"></script>
     <script src="assets/js/paletteHandler.js"></script>
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/index.js"></script>
+
+
 </head>
 <body>
 
@@ -29,6 +31,12 @@
             <input type="file" name="img" id="imgLoader" style="display: none;"/>
             <img src="assets/images/buttons/addimg.png" class="lightBorder"
                  style="" onclick="fakeFile('imgLoader')"/>
+        </div>
+
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="dataLoader" style="display: none;"/>
+            <img src="assets/images/buttons/database.png" class="lightBorder"
+                 style="" onclick="fakeFile('dataLoader')"/>
         </div>
         <div class="buttonImg" style="padding: 0;border: none">
             <input type="file" name="img" id="prev" style="display: none;"/>
@@ -64,18 +72,18 @@
              style=" margin-right:0.2%;margin-left:0;width:19.5% ;overflow-x:auto;;height: 100vh;text-align: center">
             <div id="strokeView">
                 <div>
-                <div class="cont">
-                    <p class="label"> Start</p>
-                    <canvas class="markcan" id="start"></canvas>
-                </div>
-                <div class="cont">
-                    <p class="label"> middle</p>
-                    <canvas class="markcan" id="middle"></canvas>
-                </div>
-                <div class="cont">
-                    <p class="label"> end</p>
-                    <canvas class="markcan" id="end"></canvas>
-                </div>
+                    <div class="cont">
+                        <p class="label"> Start</p>
+                        <canvas class="markcan" id="start"></canvas>
+                    </div>
+                    <div class="cont">
+                        <p class="label"> middle</p>
+                        <canvas class="markcan" id="middle"></canvas>
+                    </div>
+                    <div class="cont">
+                        <p class="label"> end</p>
+                        <canvas class="markcan" id="end"></canvas>
+                    </div>
                 </div>
                 <div id="strokeList">
 
@@ -97,12 +105,21 @@
                 </div>
 
                 <div id="paletteControls">
+                    <div id="markControls" class="hidden">
+                        <input id="markScale" type="range" min="0" max="0">
+                        <p id="markScaleValue">0</p>
+                        <select id="paletteDataKey">
+                        </select>
+                    </div>
+
+
                     <select id="paletteType">
                         <option value="all" selected>All</option>
-                        <option value="ordinal">ordinal (discrete data)</option>
+                        <option value="ordinal">ordinal (data)</option>
                         <option value="cardinal">cardinal</option>
-                        <option value="linear">linear (transform)</option>
+                        <!--                        <option value="linear">linear (transform)</option>-->
                     </select>
+
                 </div>
 
 

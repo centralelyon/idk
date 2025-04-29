@@ -10,6 +10,15 @@ let switchStrokes = true
 
 let paletteList = {}
 
+let dataset = [
+    {anxiety: 3},
+    {anxiety: 5},
+    {anxiety: 4},
+    {anxiety: 7},
+    {anxiety: 6},
+    {anxiety: 5}
+]
+
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
 let taboo = 5
@@ -65,12 +74,17 @@ function onMouseUp() {
     mouseDown = 0
 
     strokePoint = []
+    let tdat = {}
+
+    if (dataset.length > 0 && dataset.length > strokes.length) {
+        tdat = dataset[strokes.length];
+    }
 
     strokes.push({
             start: currStroke[0],
             end: currStroke[currStroke.length - 1],
             points: [...currStroke],
-            data: {}
+            data: tdat
         }
     )
     makeUpStuff(strokes[strokes.length - 1])
@@ -109,6 +123,7 @@ function init() {
     can.onpointermove = onMouseMove
     can.onpointerup = onMouseUp
     document.getElementById("imgLoader").addEventListener("change", importImg);
+    document.getElementById("dataLoader").addEventListener("change", importData);
     setup()
 
     can.ondragover = function (e) {
@@ -258,6 +273,18 @@ function importImg(e) {
     reader.onload = function (e) {
         purge()
         loadImg(e.target.result);
+    }
+    reader.readAsDataURL(e.target.files[0]);
+}
+
+
+function importData(e) {
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+        console.log(e.target.result);
+
+
     }
     reader.readAsDataURL(e.target.files[0]);
 }

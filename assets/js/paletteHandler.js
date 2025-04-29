@@ -169,12 +169,68 @@ function switch2strokes() {
 }
 
 
+function getRange(key) {
+
+    let min = dataset[0][key]
+    let max = dataset[0][key]
+    for (let i = 1; i < dataset.length; i++) {
+
+        if (dataset[i][key] < min) {
+            min = dataset[i][key]
+        }
+
+        if (dataset[i][key] > max) {
+            max = dataset[i][key]
+        }
+
+    }
+    return [min, max];
+}
+
 function setPaletteEvents(id, params = {}) {
 
     document.getElementById("anchorX").onchange = function () {
         paletteList[id].anchorX = this.value;
         updateMainCanvas()
     }
+
+    document.getElementById("paletteType").onchange = function () {
+        paletteList[id].type = this.value;
+
+        if (this.value === "all") {
+            document.getElementById("markControls").classList.add("hidden");
+        } else if (this.value === "ordinal") {
+            document.getElementById("markControls").classList.remove("hidden");
+
+            let select = document.getElementById("paletteDataKey");
+            let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
+
+            select.innerHTML = ""
+            for (let i = 0; i < tkeys.length; i++) {
+                select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
+            }
+
+            let range = getRange(tkeys[0]);
+
+
+            let rangElem = document.getElementById("markScale");
+
+            rangElem.setAttribute("min", range[0]);
+            rangElem.setAttribute("max", range[1]);
+            rangElem.setAttribute("value", range[0]);
+
+
+        }
+
+
+        updateMainCanvas()
+    }
+
+    document.getElementById("markScale").oninput = function () {
+
+        document.getElementById("markScaleValue").innerHTML = this.value
+    }
+
     document.getElementById("anchorY").onchange = function () {
         paletteList[id].anchorY = this.value;
         updateMainCanvas()
