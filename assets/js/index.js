@@ -399,12 +399,31 @@ function displayMarks() {
 function displayMarksV2() {
 
     for (const [key, value] of Object.entries(paletteList)) {
-        if (value.paletteType === "all") {
+        if (value.type === "all") {
             let list = getMarksData(key); // a list per stroke
-
             list.forEach((elem, i) => {
 
                 let marks = elem.map(d => value.canvas);
+                drawList(marks, elem, value, strokes[i])
+            })
+
+        } else if (value.type === "ordinal") {
+            let list = getMarksData(key);
+            list.forEach((elem, i) => {
+                let scale = value.ordinal
+                if (!scale) {
+                    scale = {}
+                }
+                let can = scale[strokes[i].data[value.ordinalKey]]
+
+                if (!can) {
+                    can = document.createElement("canvas");
+                    const ref = document.getElementById("paletteCan")
+
+                    can.width = ref.width
+                    can.height = ref.height
+                }
+                let marks = elem.map(d => can);
                 drawList(marks, elem, value, strokes[i])
             })
 

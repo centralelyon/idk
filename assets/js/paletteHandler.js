@@ -128,12 +128,22 @@ function loadEdit(type, title, paletteData = {}) {
 
                         let id = can.getAttribute("value")
 
+
                         if (paletteList[id]) {
 
                             let type = paletteList[id].type;
 
                             if (type === "all") {
                                 paletteList[id].canvas = cloneCanvas(can);
+                            } else if (type === "ordinal") {
+                                let num = +document.getElementById('markScale').value;
+                                let key = document.getElementById("paletteDataKey").value
+
+                                if (!paletteList[id].hasOwnProperty("ordinal")) {
+                                    paletteList[id]["ordinal"] = {}
+                                }
+                                paletteList[id]["ordinal"][num] = cloneCanvas(can)
+                                paletteList[id]["ordinalKey"] = key
                             }
 
                         } else {
@@ -227,8 +237,26 @@ function setPaletteEvents(id, params = {}) {
     }
 
     document.getElementById("markScale").oninput = function () {
+        const num = +this.value;
+        document.getElementById("markScaleValue").innerHTML = "" + num
 
-        document.getElementById("markScaleValue").innerHTML = this.value
+        let scale = paletteList[id].ordinal
+
+        if (!scale) {
+            scale = {}
+        }
+
+        console.log(scale);
+
+        let can = document.getElementById("paletteCan");
+        const cont = can.getContext("2d");
+
+        cont.clearRect(0, 0, can.width, can.height)
+
+        if (scale[num]) {
+            cont.drawImage(scale[num], 0, 0, can.width, can.height);
+        }
+
     }
 
     document.getElementById("anchorY").onchange = function () {
