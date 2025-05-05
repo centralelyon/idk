@@ -4,7 +4,6 @@ function loadEdit(type, title, paletteData = {}) {
 
     document.getElementById("strokeView").classList.add("hidden");
     document.getElementById("paletteView").classList.remove("hidden");
-
     document.getElementById("paletteTitle").innerHTML = title;
 
     let container = document.getElementById("paletteControls")
@@ -279,5 +278,33 @@ function setPaletteEvents(id, params = {}) {
         document.getElementById("palSIze").innerHTML = this.value;
 
     }
+
+}
+
+function json2PaletteData(json) {
+
+    let key = json.name
+
+    let res = {}
+    for (const [key, value] of Object.entries(json.data)) {
+        if (value.type !== "fake") {
+            res[value.value] = value.proto.canvas //TODO convert BASE64toCANVAS
+        }
+
+    }
+
+
+    return {
+        anchorX: "start",
+        anchorY: "start",
+        ordinalKey: key,
+        paletteSize: "uniform",
+        paletteType: "all",
+        rotate: "none",
+        sizeVal: "100",
+        type: "ordinal",
+        ordinal: res
+    }
+
 
 }

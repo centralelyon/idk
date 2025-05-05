@@ -124,6 +124,7 @@ function init() {
     can.onpointerup = onMouseUp
     document.getElementById("imgLoader").addEventListener("change", importImg);
     document.getElementById("dataLoader").addEventListener("change", importData);
+    document.getElementById("importPalette").addEventListener("change", importPalette);
     setup()
 
     can.ondragover = function (e) {
@@ -277,16 +278,46 @@ function importImg(e) {
     reader.readAsDataURL(e.target.files[0]);
 }
 
+function importPalette(e) {
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+
+        let data = JSON.parse(e.target.result);
+
+        console.log(data);
+
+    }
+    reader.readAsText(e.target.files[0]);
+
+}
 
 function importData(e) {
     const reader = new FileReader();
 
     reader.onload = function (e) {
-        console.log(e.target.result);
+        // console.log(e.target.result);
+        let rows = e.target.result.split('\n');
 
+        let data = rows.slice(1, rows.length).map(d => d.split(","));
 
+        let keys = rows[0].split(",")
+
+        let res = []
+
+        for (let i = 0; i < data.length; i++) {
+
+            let t = {}
+
+            for (let j = 0; j < keys.length; j++) {
+                t[keys[j]] = data[i][j];
+            }
+            res.push(t);
+        }
+
+        dataset = res
     }
-    reader.readAsDataURL(e.target.files[0]);
+    reader.readAsText(e.target.files[0]);
 }
 
 
