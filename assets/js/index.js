@@ -372,22 +372,22 @@ function displayMarksV2() {
     }
 
 
-    for (let i = 0; i < canList.length; i++) {
+    /*    for (let i = 0; i < canList.length; i++) {
 
-        let tcan = document.getElementById(canList[i]);
+            let tcan = document.getElementById(canList[i]);
 
 
-        if (!isCanvasBlank(tcan)) {
+            if (!isCanvasBlank(tcan)) {
 
-            let list = getMarksData(canList[i])
-            list.forEach(elem => {
+                let list = getMarksData(canList[i])
+                list.forEach(elem => {
 
-                let marks = elem.map(d => tcan);
-                drawList(marks, elem)
-            })
+                    let marks = elem.map(d => tcan);
+                    drawList(marks, elem)
+                })
 
-        }
-    }
+            }
+        }*/
 }
 
 

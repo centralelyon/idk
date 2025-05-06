@@ -55,7 +55,7 @@ function loadEdit(type, title, paletteData) {
             if (file.type === "image/png" || file.type === "image/jpeg") {
                 const reader = new FileReader();
 
-                reader.onload = function (e) {
+                reader.onload = function (e) { //TODO: choose size somewheregit
                     let im = new Image();
                     im.crossOrigin = "Anonymous";
                     im.onload = function () {
