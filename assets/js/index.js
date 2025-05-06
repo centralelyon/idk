@@ -10,6 +10,15 @@ let switchStrokes = true
 
 let paletteList = {}
 
+let dataset = [
+    {anxiety: 3},
+    {anxiety: 5},
+    {anxiety: 4},
+    {anxiety: 7},
+    {anxiety: 6},
+    {anxiety: 5}
+]
+
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
 let taboo = 5
@@ -65,16 +74,25 @@ function onMouseUp() {
     mouseDown = 0
 
     strokePoint = []
+    let tdat = {}
+
+    if (dataset.length > 0 && dataset.length > strokes.length) {
+        tdat = dataset[strokes.length];
+    }
 
     strokes.push({
             start: currStroke[0],
             end: currStroke[currStroke.length - 1],
-            points: [...currStroke]
+            points: [...currStroke],
+            data: tdat
         }
     )
     makeUpStuff(strokes[strokes.length - 1])
 
     currStroke = []
+
+    updateMainCanvas()
+    fillStrokes()
 }
 
 
@@ -105,6 +123,8 @@ function init() {
     can.onpointermove = onMouseMove
     can.onpointerup = onMouseUp
     document.getElementById("imgLoader").addEventListener("change", importImg);
+    document.getElementById("dataLoader").addEventListener("change", importData);
+    document.getElementById("importPalette").addEventListener("change", importPalette);
     setup()
 
     can.ondragover = function (e) {
@@ -149,7 +169,15 @@ function init() {
     cans.forEach(can => {
 
         can.onclick = function (e) {
-            loadEdit("", can.getAttribute("id"), {})
+
+            if (markStroke.length === 0) {
+                let id = can.getAttribute("id")
+
+                loadEdit("", id, paletteList[id])
+                resetMouseMove()
+            } else {
+                resetMouseMove()
+            }
 
         }
     })
@@ -250,6 +278,48 @@ function importImg(e) {
     reader.readAsDataURL(e.target.files[0]);
 }
 
+function importPalette(e) {
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+
+        let data = JSON.parse(e.target.result);
+
+        console.log(data);
+
+    }
+    reader.readAsText(e.target.files[0]);
+
+}
+
+function importData(e) {
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+        // console.log(e.target.result);
+        let rows = e.target.result.split('\n');
+
+        let data = rows.slice(1, rows.length).map(d => d.split(","));
+
+        let keys = rows[0].split(",")
+
+        let res = []
+
+        for (let i = 0; i < data.length; i++) {
+
+            let t = {}
+
+            for (let j = 0; j < keys.length; j++) {
+                t[keys[j]] = data[i][j];
+            }
+            res.push(t);
+        }
+
+        dataset = res
+    }
+    reader.readAsText(e.target.files[0]);
+}
+
 
 function purge() {
     strokes = []
@@ -333,6 +403,7 @@ function displayStrokes() {
 
 }
 
+/*
 
 function displayMarks() {
 
@@ -354,18 +425,37 @@ function displayMarks() {
         }
     }
 }
+*/
 
 function displayMarksV2() {
 
     for (const [key, value] of Object.entries(paletteList)) {
-
         if (value.type === "all") {
             let list = getMarksData(key); // a list per stroke
-
-            list.forEach(elem => {
+            list.forEach((elem, i) => {
 
                 let marks = elem.map(d => value.canvas);
-                drawList(marks, elem)
+                drawList(marks, elem, value, strokes[i])
+            })
+
+        } else if (value.type === "ordinal") {
+            let list = getMarksData(key);
+            list.forEach((elem, i) => {
+                let scale = value.ordinal
+                if (!scale) {
+                    scale = {}
+                }
+                let can = scale[strokes[i].data[value.ordinalKey]]
+
+                if (!can) {
+                    can = document.createElement("canvas");
+                    const ref = document.getElementById("paletteCan")
+
+                    can.width = ref.width
+                    can.height = ref.height
+                }
+                let marks = elem.map(d => can);
+                drawList(marks, elem, value, strokes[i])
             })
 
         }
@@ -403,28 +493,28 @@ function getMarksData(type) {
     } else if (["still", "slow", "normal", "speeding", "racing"].indexOf(type) !== -1) {
         list = makeSpeedData(type)
     }
-
     return list
 }
 
 
 function makeStrokeData(type) { //START MIDDLE END
     let res = []
-
+    // console.log(type);
     for (let j = 0; j < strokes.length; j++) {
         let list = []
 
         if (type !== "middle") {
 
-            for (let i = 0; i < strokes.length; i++) {
-                list.push(strokes[i][type]);
-            }
+            // for (let i = 0; i < strokes.length; i++) {
+            // console.log(strokes[i]);
+            list.push(strokes[j][type]);
+            // }
         } else {
-            for (let i = 0; i < strokes.length; i++) {
-                let tlist = strokes[i].points
-                let t = Math.floor((tlist.length - 1) / 2);
-                list.push(strokes[i].points[t]);
-            }
+
+            let tlist = strokes[j].points
+            let t = Math.floor((tlist.length - 1) / 2);
+            list.push(strokes[j].points[t]);
+
         }
         res.push([...list]);
     }
@@ -487,7 +577,121 @@ function applyTaboo(indices, n) {
 }
 
 function updateMainCanvas() {
+
     displayStrokes()
     displayMarksV2()
     // displayMarks()
+}
+
+
+function fillStrokes() {
+
+
+    let cont = document.getElementById("strokeList")
+
+    cont.innerHTML = ``
+
+
+    for (let i = 0; i < strokes.length; i++) {
+        let tstroke = document.createElement("div")
+
+        tstroke.setAttribute("id", `stroke_${i}`)
+        tstroke.classList.add("strokeElem")
+        tstroke.classList.add("collapsible")
+
+
+        let tdat = document.createElement("div")
+
+        tdat.setAttribute("id", `tdat_${i}`)
+        tdat.classList.add("content")
+        tdat.style.display = "none"
+
+        for (const [key, value] of Object.entries(strokes[i].data)) {
+
+            tdat.innerHTML += "" +
+
+                "<div>" +
+                "<p class='dataKey label'>" + key + "</p>" +
+                "<p class='dataVal label'>" + value + "</p>" +
+                "</div>"
+        }
+
+
+        tdat.innerHTML += "<div class='buttonImg'>" +
+            "<img src='/assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
+            " </div>"
+
+
+        tstroke.innerHTML = "" +
+            "<div class='label'>" +
+            "Stroke " + i +
+            "" +
+            "</div>" +
+            "<div class='buttonImg'>" +
+            "<img src='assets/images/buttons/del.png' class='lightBorder' >" +
+            /*           "<div>" +
+                       "<p style='font-weight: 600'> Data</p>" +
+                       "</div>" +*/
+            "</div>"
+
+        tstroke.append(tdat)
+
+        tstroke.onclick = function (e) {
+            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input") && !e.target.matches("button")) {
+                this.classList.toggle("active");
+                let id = this.getAttribute("id").split("_")[1]
+
+                let content = document.getElementById("tdat_" + id)
+
+                if (content.style.display === "block") {
+                    content.style.display = "none";
+                } else {
+                    content.style.display = "block";
+                }
+            }
+        }
+
+
+        cont.appendChild(tstroke)
+    }
+}
+
+
+function toogleAdd(id) {
+
+    let cont = document.getElementById("tdat_" + id);
+
+    let form = document.createElement("div");
+    form.classList.toggle("formData");
+    form.setAttribute("id", `dataForm_${id}`);
+
+    form.innerHTML = `<input id="dataKey_${id}" placeholder="name" type="text" value="">` +
+        `<input id="dataVal_${id}" type="text" placeholder="value" value="">` +
+        `<button id="dataok_${id}" onclick="dataValidate(${id})"> ok</button>`
+
+    cont.appendChild(form)
+
+}
+
+
+function dataValidate(id) {
+
+    // let id = this.getAttribute("id").split("_")[1]
+
+    let key = document.getElementById("dataKey_" + id).value;
+    let val = document.getElementById("dataVal_" + id).value;
+
+
+    document.getElementById("dataForm_" + id).remove()
+
+
+    let dataCont = document.createElement("div");
+    dataCont.classList.add("dataCont");
+
+    dataCont.innerHTML = `<p style="font-weight: 700"> ${key} </p>` +
+        `<p> ${val} </p>`
+
+    document.getElementById("tdat_" + id).prepend(dataCont)
+
+
 }

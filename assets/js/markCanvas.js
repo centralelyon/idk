@@ -20,6 +20,7 @@ function setup() {
 }
 
 function onMouseDownMark(e) {
+    e.preventDefault()
     let xy = getMousePos(e);
 
     markStrokePoint = [xy.x, xy.y];
@@ -41,11 +42,8 @@ function onMouseMoveMark(e) {
     }
 }
 
-function onMouseUpMark() {
-    mouseDown = 0
+function onMouseUpMark(e) {
 
-    markStrokePoint = []
-    markStroke = []
 
     let id = currCan.getAttribute("id")
 
@@ -70,10 +68,37 @@ function onMouseUpMark() {
 
 // drawList(marks,list)
 
+
+    currPalette = {
+        anchorX: "start",
+        anchorY: "start",
+        rotate: "none",
+        paletteSize: "uniform",
+        sizeVal: "100",
+        paletteType: "all",
+        type: "all",
+        event: id,
+        canvas: cloneCanvas(e.target),
+    }
+
+    if (!paletteList[id]) {
+        paletteList[id] = currPalette;
+    } else {
+        paletteList[id].canvas = cloneCanvas(e.target)
+    }
+
+
     updateMainCanvas()
     currCan = undefined
 }
 
+
+function resetMouseMove() {
+
+    mouseDown = 0
+    markStrokePoint = []
+    markStroke = []
+}
 
 function drawMark(cont, x, y) {
 
@@ -88,16 +113,122 @@ function drawMark(cont, x, y) {
 }
 
 
-function drawList(marks, coords) {
+function drawList(marks, coords, params = {}, stroke) {
 
     let can = document.getElementById("main")
     let cont = can.getContext('2d');
 
+
     for (let i = 0; i < marks.length; i++) {
 
-        cont.drawImage(marks[i], ...coords[i]);
+        let w = marks[i].width;
+        let h = marks[i].height;
+        let x = coords[i][0]
+        let y = coords[i][1]
+
+        if (params?.paletteSize) {
+            if (params?.paletteSize === "uniform") {
+                w = w * ((+params.sizeVal) / 100);
+                h = h * ((+params.sizeVal) / 100);
+            }
+        }
+
+        let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, marks[i]);
+
+        x -= pt.x;
+        y -= pt.y;
+
+        cont.save()
+        if (params?.rotate) {
+            if (params.rotate === "snap") {
+                let ang = getAngle(params, stroke) //TODO: this call of strokes may cause some issues
+
+
+                // let tx = coords[i][0] - pt.x// + w / 2
+                // let ty = coords[i][1] - pt.y //+ h / 2
+
+                let tx = coords[i][0]
+                let ty = coords[i][1]
+
+                cont.translate(tx, ty);
+                cont.rotate(ang * (Math.PI / 180));
+
+
+                cont.drawImage(marks[i], -pt.x, -pt.y, w, h)
+                cont.translate(-tx, -ty);
+
+
+                // cont.rotate(-ang * (Math.PI / 180));
+
+            } else {
+                cont.drawImage(marks[i], x, y, w, h)
+            }
+
+        }
+
+        // cont.drawImage(marks[i], x, y, w, h)
+
+        cont.restore();
+        // cont.arc(x, y, 5, 0, 2 * Math.PI);
     }
 
 }
 
 
+function setAnchorPoint(anchorX, anchorY, percent, can) {
+    let padding = 0.01
+
+
+    if (!anchorY) {
+        anchorY = "start"
+    }
+    if (!anchorX) {
+        anchorX = "start"
+    }
+    if (!percent) {
+        percent = 1
+    } else {
+        percent = (+percent) / 100;
+    }
+
+
+    let x = (can.width * percent) * padding
+    let y = (can.height * percent) * padding
+
+    if (anchorX === "end") {
+        x = (can.width * percent) * (1 - padding)
+    } else if (anchorX === "middle") {
+        x = (can.width * percent) * 0.5
+    }
+
+
+    if (anchorY === "end") {
+        y = (can.height * percent) * (1 - padding)
+    } else if (anchorY === "middle") {
+        y = (can.height * percent) * 0.5
+    }
+
+    return {x: x, y: y}
+}
+
+
+function getAngle(params, stroke) {
+
+    let rad = 0
+
+
+    if (params.event === "end") {
+
+        rad = get_orr(stroke.points[stroke.points.length - 2], stroke.points[stroke.points.length - 1]);
+
+    } else if (params.event === "start") {
+        rad = get_orr(stroke.points[1], stroke.points[0]);
+
+    } else if (params.event === "middle") {
+        let mid = Math.floor(stroke.points.length / 2);
+        rad = get_orr(stroke.points[mid], stroke.points[mid + 1]);
+    }
+
+    rad = (rad + 360) % 360        //TODO: THis may be false
+    return rad + 90
+}

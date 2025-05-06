@@ -49,9 +49,62 @@ canvas:hover {
 
 .draggedover {
     border: 1px solid red !important;
-    background-color: rgba(50,50,50,0.1) ;
+    background-color: rgba(50, 50, 50, 0.1);
 }
 
 .hidden {
     display: none;
+}
+
+.paletteLabel {
+    margin-bottom: 0;
+    font-weight: 700;
+
+}
+
+.palVal {
+    display: inline-block;
+    margin: 0;
+}
+
+
+.collapsible {
+    background-color: #dfdfdf;
+    cursor: pointer;
+    margin-bottom: 2px;
+    width: 98%;
+    margin-left: 1%;
+    border: #555555 1px solid;
+    text-align: center;
+    outline: none;
+    font-size: 15px;
+}
+
+
+.collapsible:after {
+    content: '\02795'; /* Unicode character for "plus" sign (+) */
+    font-size: 13px;
+    float: right;
+    margin-left: 5px;
+}
+
+.active:after {
+    content: "\2796"; /* Unicode character for "minus" sign (-) */
+}
+
+.formData {
+margin-left: 5%;
+
+}
+
+.dataCont {
+    width: 100%;
+}
+
+.dataCont p {
+    display: inline-block;
+    border-bottom: #555555 1px solid;
+    width: 48%;
+    margin-left: 1%;
+    text-align: center;
 }

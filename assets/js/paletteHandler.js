@@ -1,38 +1,100 @@
-function loadEdit(type, title, paletteData) {
+let currPalette;
+
+function loadEdit(type, title, paletteData = {}) {
 
     document.getElementById("strokeView").classList.add("hidden");
     document.getElementById("paletteView").classList.remove("hidden");
-
     document.getElementById("paletteTitle").innerHTML = title;
 
     let container = document.getElementById("paletteControls")
 
+    let t = document.querySelector("#paletteControls2")
+
+    if (t !== null) {
+        t.remove()
+    }
 
     let specControls = document.createElement("div");
 
+    specControls.setAttribute("id", "paletteControls2");
+
     //todo:
     // - change min and max of ordinal scales
-    // - change anchors settings
-    // -
 
-    specControls.innerHTML = " <input id='OrdinalRange' value='0' type='range' min='0' max='10'> " +
+    let paletteKeys = Object.keys(paletteData);
+
+
+    let controlsId = ["anchorX", "anchorY", "rotate", "paletteSize", "sizeVal"];
+
+    specControls.innerHTML = "" +
+        // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
+        "<p class='paletteLabel'> Anchor X: </p>" +
         " <select id='anchorX'>" +
         "<option value='start'> start </option>" +
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
         "</select>" +
 
+        "<p class='paletteLabel'> Anchor Y: </p>" +
         " <select id='anchorY'>" +
         "<option value='start'> start </option>" +
         "<option value='middle'> middle </option>" +
         "<option value='end'> end </option>" +
-        "</select>";
+        "</select>" +
+
+        "<p class='paletteLabel'> Rotate: </p>" +
+        "<select id='rotate'>" +
+        "<option value='none'> None</option>" +
+        "<option value='snap'> Snap</option>" +
+        "<option value='encode'>Encode</option>" +
+        "</select>" +
+
+        "<p class='paletteLabel'> Size </p>" +
+        " <select id='paletteSize'>" +
+        "<option value='uniform' selected> uniform </option>" +
+        "<option value='encode'> encode </option>" +
+        "</select>" +
+
+        " <p  class='paletteLabel'> Size (%) : </p>" +
+        "<input id='sizeVal' value='100' type='range' min='0' max='100' step='5'>" +
+        " <p class='palVal' id='palSIze'> 100</p>"
+
+
+    currPalette = {
+        anchorX: "start",
+        anchorY: "start",
+        rotate: "none",
+        paletteSize: "uniform",
+        sizeVal: "100",
+        paletteType: "all",
+        type: "all",
+        event: title
+    }
+
 
     container.append(specControls);
+
+    for (let i = 0; i < paletteKeys.length; i++) {
+        currPalette[paletteKeys[i]] = paletteData[paletteKeys[i]]
+        if (controlsId.indexOf(paletteKeys[i]) !== -1) {
+            let elem = document.getElementById(paletteKeys[i]);
+            elem.value = paletteData[paletteKeys[i]];
+        }
+
+    }
+
+    paletteList[title] = currPalette;
+
+    setPaletteEvents(title)
 
     let can = document.getElementById("paletteCan")
 
     can.setAttribute("value", title)
+
+    if (paletteList[title].canvas) {
+        let cont = can.getContext("2d")
+        cont.drawImage(paletteList[title].canvas, 0, 0, can.width, can.height);
+    }
 
     can.ondragover = function (e) {
         e.preventDefault()
@@ -65,12 +127,22 @@ function loadEdit(type, title, paletteData) {
 
                         let id = can.getAttribute("value")
 
+
                         if (paletteList[id]) {
 
                             let type = paletteList[id].type;
 
                             if (type === "all") {
                                 paletteList[id].canvas = cloneCanvas(can);
+                            } else if (type === "ordinal") {
+                                let num = +document.getElementById('markScale').value;
+                                let key = document.getElementById("paletteDataKey").value
+
+                                if (!paletteList[id].hasOwnProperty("ordinal")) {
+                                    paletteList[id]["ordinal"] = {}
+                                }
+                                paletteList[id]["ordinal"][num] = cloneCanvas(can)
+                                paletteList[id]["ordinalKey"] = key
                             }
 
                         } else {
@@ -82,10 +154,7 @@ function loadEdit(type, title, paletteData) {
                                     event: id
                                 }
                             }
-
-
                         }
-
 
                         updateMainCanvas()
                     }
@@ -98,8 +167,6 @@ function loadEdit(type, title, paletteData) {
             }
         }
     }
-
-
 }
 
 
@@ -108,4 +175,136 @@ function switch2strokes() {
     document.getElementById("paletteView").classList.add("hidden");
     document.getElementById("strokeView").classList.remove("hidden");
 
-}                                                                                                    
+}
+
+
+function getRange(key) {
+
+    let min = dataset[0][key]
+    let max = dataset[0][key]
+    for (let i = 1; i < dataset.length; i++) {
+
+        if (dataset[i][key] < min) {
+            min = dataset[i][key]
+        }
+
+        if (dataset[i][key] > max) {
+            max = dataset[i][key]
+        }
+
+    }
+    return [min, max];
+}
+
+function setPaletteEvents(id, params = {}) {
+
+    document.getElementById("anchorX").onchange = function () {
+        paletteList[id].anchorX = this.value;
+        updateMainCanvas()
+    }
+
+    document.getElementById("paletteType").onchange = function () {
+        paletteList[id].type = this.value;
+
+        if (this.value === "all") {
+            document.getElementById("markControls").classList.add("hidden");
+        } else if (this.value === "ordinal") {
+            document.getElementById("markControls").classList.remove("hidden");
+
+            let select = document.getElementById("paletteDataKey");
+            let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
+
+            select.innerHTML = ""
+            for (let i = 0; i < tkeys.length; i++) {
+                select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
+            }
+
+            let range = getRange(tkeys[0]);
+
+
+            let rangElem = document.getElementById("markScale");
+
+            rangElem.setAttribute("min", range[0]);
+            rangElem.setAttribute("max", range[1]);
+            rangElem.setAttribute("value", range[0]);
+
+
+        }
+
+
+        updateMainCanvas()
+    }
+
+    document.getElementById("markScale").oninput = function () {
+        const num = +this.value;
+        document.getElementById("markScaleValue").innerHTML = "" + num
+
+        let scale = paletteList[id].ordinal
+
+        if (!scale) {
+            scale = {}
+        }
+
+        console.log(scale);
+
+        let can = document.getElementById("paletteCan");
+        const cont = can.getContext("2d");
+
+        cont.clearRect(0, 0, can.width, can.height)
+
+        if (scale[num]) {
+            cont.drawImage(scale[num], 0, 0, can.width, can.height);
+        }
+
+    }
+
+    document.getElementById("anchorY").onchange = function () {
+        paletteList[id].anchorY = this.value;
+        updateMainCanvas()
+    }
+    document.getElementById("rotate").onchange = function () {
+        paletteList[id].rotate = this.value;
+        updateMainCanvas()
+    }
+    document.getElementById("paletteSize").onchange = function () {
+        paletteList[id].paletteSize = this.value;
+        updateMainCanvas()
+    }
+
+    document.getElementById("sizeVal").oninput = function () {
+        paletteList[id].sizeVal = this.value;
+        updateMainCanvas()
+
+        document.getElementById("palSIze").innerHTML = this.value;
+
+    }
+
+}
+
+function json2PaletteData(json) {
+
+    let key = json.name
+
+    let res = {}
+    for (const [key, value] of Object.entries(json.data)) {
+        if (value.type !== "fake") {
+            res[value.value] = value.proto.canvas //TODO convert BASE64toCANVAS
+        }
+
+    }
+
+
+    return {
+        anchorX: "start",
+        anchorY: "start",
+        ordinalKey: key,
+        paletteSize: "uniform",
+        paletteType: "all",
+        rotate: "none",
+        sizeVal: "100",
+        type: "ordinal",
+        ordinal: res
+    }
+
+
+}

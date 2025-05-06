@@ -41,3 +41,12 @@ function cloneCanvas(canvas) {
     cont.drawImage(canvas, 0, 0, canvas.width, canvas.height);
     return nCan;
 }
+
+
+function rotateAndPaintImage ( context, image, angleInRad , positionX, positionY, axisX, axisY ) {
+    context.translate( positionX, positionY );
+    context.rotate( angleInRad );
+    context.drawImage( image, -axisX, -axisY );
+    context.rotate( -angleInRad );
+    context.translate( -positionX, -positionY );
+}
