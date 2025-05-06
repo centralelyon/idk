@@ -90,11 +90,32 @@ function loadEdit(type, title, paletteData = {}) {
     let can = document.getElementById("paletteCan")
 
     can.setAttribute("value", title)
+    if (currPalette.type === "ordinal") {
+        let sel = document.getElementById("paletteType")
 
-    if (paletteList[title].canvas) {
-        let cont = can.getContext("2d")
-        cont.drawImage(paletteList[title].canvas, 0, 0, can.width, can.height);
+        setupOrdinal(currPalette.ordinalKey)
+
+        // container.classList.toggle("hidden");
+        sel.value = "ordinal"
+
+        let tkeys = Object.keys(currPalette.ordinal);
+
+        if (tkeys.length > 0) {
+            console.log(currPalette.ordinal[tkeys[0]]);
+            if (currPalette.ordinal[tkeys[0]]) {
+                let cont = can.getContext("2d")
+                cont.drawImage(currPalette.ordinal[tkeys[0]], 0, 0, can.width, can.height);
+            }
+        }
+
+
+    } else {
+        if (paletteList[title].canvas) {
+            let cont = can.getContext("2d")
+            cont.drawImage(paletteList[title].canvas, 0, 0, can.width, can.height);
+        }
     }
+
 
     can.ondragover = function (e) {
         e.preventDefault()
@@ -196,6 +217,38 @@ function getRange(key) {
     return [min, max];
 }
 
+
+function setupOrdinal(id = "") {
+    document.getElementById("markControls").classList.remove("hidden");
+    let select = document.getElementById("paletteDataKey");
+    let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
+
+    select.innerHTML = ""
+    for (let i = 0; i < tkeys.length; i++) {
+        select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
+    }
+
+    let tid = tkeys.indexOf(id);
+    let range
+    if (tid > -1) {
+        range = getRange(tkeys[tid]);
+        select.value = tkeys[tid];
+    } else {
+        range = getRange(tkeys[0]);
+    }
+
+
+    let rangElem = document.getElementById("markScale");
+    let valElem = document.getElementById("markScaleValue");
+
+    rangElem.value = range[0]
+    valElem.innerHTML = range[0]
+
+    rangElem.setAttribute("min", range[0]);
+    rangElem.setAttribute("max", range[1]);
+    rangElem.setAttribute("value", range[0]);
+}
+
 function setPaletteEvents(id, params = {}) {
 
     document.getElementById("anchorX").onchange = function () {
@@ -209,25 +262,9 @@ function setPaletteEvents(id, params = {}) {
         if (this.value === "all") {
             document.getElementById("markControls").classList.add("hidden");
         } else if (this.value === "ordinal") {
-            document.getElementById("markControls").classList.remove("hidden");
-
-            let select = document.getElementById("paletteDataKey");
-            let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
-
-            select.innerHTML = ""
-            for (let i = 0; i < tkeys.length; i++) {
-                select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
-            }
-
-            let range = getRange(tkeys[0]);
 
 
-            let rangElem = document.getElementById("markScale");
-
-            rangElem.setAttribute("min", range[0]);
-            rangElem.setAttribute("max", range[1]);
-            rangElem.setAttribute("value", range[0]);
-
+            setupOrdinal()
 
         }
 
@@ -244,8 +281,6 @@ function setPaletteEvents(id, params = {}) {
         if (!scale) {
             scale = {}
         }
-
-        console.log(scale);
 
         let can = document.getElementById("paletteCan");
         const cont = can.getContext("2d");
@@ -281,14 +316,17 @@ function setPaletteEvents(id, params = {}) {
 
 }
 
-function json2PaletteData(json) {
+async function json2PaletteData(json) {
 
     let key = json.name
 
     let res = {}
     for (const [key, value] of Object.entries(json.data)) {
-        if (value.type !== "fake") {
-            res[value.value] = value.proto.canvas //TODO convert BASE64toCANVAS
+
+        if (value.type !== "fake" && key !== "displaytype") {
+            res[value.value] = await convertToCanvas(value.proto.canvas)
+
+            // value.proto.canvas //TODO convert BASE64toCANVAS
         }
 
     }

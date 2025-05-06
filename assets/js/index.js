@@ -281,11 +281,13 @@ function importImg(e) {
 function importPalette(e) {
     const reader = new FileReader();
 
-    reader.onload = function (e) {
+    reader.onload = async function (e) {
 
         let data = JSON.parse(e.target.result);
 
-        console.log(data);
+        let platette = await json2PaletteData(data)
+
+        loadEdit("", currPalette.event, platette)
 
     }
     reader.readAsText(e.target.files[0]);
@@ -584,6 +586,13 @@ function updateMainCanvas() {
 }
 
 
+function deleteStroke(id) {
+
+    strokes.splice(id, 1);
+    fillStrokes()
+    updateMainCanvas()
+}
+
 function fillStrokes() {
 
 
@@ -628,7 +637,7 @@ function fillStrokes() {
             "" +
             "</div>" +
             "<div class='buttonImg'>" +
-            "<img src='assets/images/buttons/del.png' class='lightBorder' >" +
+            "<img src='assets/images/buttons/del.png'  onclick='deleteStroke(" + i + ")' class='lightBorder' >" +
             /*           "<div>" +
                        "<p style='font-weight: 600'> Data</p>" +
                        "</div>" +*/

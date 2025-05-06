@@ -50,3 +50,18 @@ function rotateAndPaintImage ( context, image, angleInRad , positionX, positionY
     context.rotate( -angleInRad );
     context.translate( -positionX, -positionY );
 }
+
+
+async function convertToCanvas(url) {
+    const can = document.createElement('canvas');
+    const cont = can.getContext('2d');
+    const img = new Image;
+
+    await new Promise(r => img.onload = r, img.src = url);
+
+    can.width = img.naturalWidth;
+    can.height = img.naturalHeight;
+    cont.drawImage(img, 0, 0);
+
+    return can
+}
