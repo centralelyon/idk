@@ -26,23 +26,26 @@ function loadEdit(type, title, paletteData = {}) {
 
     let controlsId = ["anchorX", "anchorY", "rotate", "paletteSize", "sizeVal"];
 
-    specControls.innerHTML = "" +
-        // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
-        "<p class='paletteLabel'> Anchor X: </p>" +
-        " <select id='anchorX'>" +
-        "<option value='start'> start </option>" +
-        "<option value='middle'> middle </option>" +
-        "<option value='end'> end </option>" +
-        "</select>" +
+    specControls.innerHTML = ""
+    // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
 
-        "<p class='paletteLabel'> Anchor Y: </p>" +
-        " <select id='anchorY'>" +
-        "<option value='start'> start </option>" +
-        "<option value='middle'> middle </option>" +
-        "<option value='end'> end </option>" +
-        "</select>" +
+    /*
+            "<p class='paletteLabel'> Anchor X: </p>" +
+            " <select id='anchorX'>" +
+            "<option value='start'> start </option>" +
+            "<option value='middle'> middle </option>" +
+            "<option value='end'> end </option>" +
+            "</select>" +
 
-        "<p class='paletteLabel'> Rotate: </p>" +
+            "<p class='paletteLabel'> Anchor Y: </p>" +
+            " <select id='anchorY'>" +
+            "<option value='start'> start </option>" +
+            "<option value='middle'> middle </option>" +
+            "<option value='end'> end </option>" +
+            "</select>" +
+    */
+
+    /*    "<p class='paletteLabel'> Rotate: </p>" +
         "<select id='rotate'>" +
         "<option value='none'> None</option>" +
         "<option value='snap'> Snap</option>" +
@@ -57,7 +60,7 @@ function loadEdit(type, title, paletteData = {}) {
 
         " <p  class='paletteLabel'> Size (%) : </p>" +
         "<input id='sizeVal' value='100' type='range' min='0' max='100' step='5'>" +
-        " <p class='palVal' id='palSIze'> 100</p>"
+        " <p class='palVal' id='palSIze'> 100</p>"*/
 
 
     currPalette = {
@@ -212,14 +215,14 @@ function getRange(key) {
         if (dataset[i][key] > max) {
             max = dataset[i][key]
         }
-
     }
     return [min, max];
 }
 
 
 function setupOrdinal(id = "") {
-    document.getElementById("markControls").classList.remove("hidden");
+    document.querySelectorAll(".ordinalControl").forEach(d => d.classList.remove("hidden"))
+
     let select = document.getElementById("paletteDataKey");
     let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
 
@@ -260,7 +263,7 @@ function setPaletteEvents(id, params = {}) {
         paletteList[id].type = this.value;
 
         if (this.value === "all") {
-            document.getElementById("markControls").classList.add("hidden");
+            document.querySelectorAll(".ordinalControl").forEach(d => d.classList.add("hidden"))
         } else if (this.value === "ordinal") {
 
 
@@ -303,6 +306,76 @@ function setPaletteEvents(id, params = {}) {
     }
     document.getElementById("paletteSize").onchange = function () {
         paletteList[id].paletteSize = this.value;
+
+        let type = this.value;
+        console.log(type);
+
+        if (type === "uniform") {
+
+            document.getElementById("paletteEncode").classList.add("hidden");
+            document.getElementById("paletteUniform").classList.remove("hidden");
+            document.getElementById("encodeScale").classList.add("hidden");
+
+        } else if (type === "linear") {
+            document.getElementById("paletteEncode").classList.remove("hidden");
+            document.getElementById("paletteUniform").classList.add("hidden");
+
+            let select = document.getElementById("paletteDataEncode");
+            let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
+
+            select.innerHTML = ""
+            for (let i = 0; i < tkeys.length; i++) {
+                select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
+            }
+
+            paletteList[id].sizeEncodeKey = tkeys[0]
+
+            document.getElementById("encodeScale").classList.remove("hidden");
+
+            if (paletteList[id].sizeScale) {
+                if (paletteList[id].sizeScale[0]) {
+                    document.getElementById("scaleMin").value = paletteList[id].sizeScale[0]
+                }
+
+                if (paletteList[id].sizeScale[1]) {
+                    document.getElementById("scaleMax").value = paletteList[id].sizeScale[1]
+                }
+
+            }
+            //todo: if available use paletteList as default
+            document.getElementById("scaleMin").value = 0;
+            document.getElementById("scaleMax").value = 100;
+            //
+            paletteList[id].sizeScale = [0, 100];
+
+        }
+        updateMainCanvas()
+    }
+
+    document.getElementById("paletteDataEncode").onchange = function () {
+
+        paletteList[id].sizeEncodeKey = this.value
+        updateMainCanvas()
+    }
+
+
+    document.getElementById("scaleMin").oninput = function () {
+        if (!paletteList[id].sizeScale) {
+            paletteList[id].sizeScale = [0, 100]
+        }
+        paletteList[id].sizeScale[0] = +this.value
+        updateMainCanvas()
+    }
+
+
+    document.getElementById("scaleMax").oninput = function () {
+        if (!paletteList[id].sizeScale) {
+            paletteList[id].sizeScale = [0, 100]
+        }
+        paletteList[id].sizeScale[1] = +this.value
+
+        console.log("update");
+
         updateMainCanvas()
     }
 

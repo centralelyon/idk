@@ -1,6 +1,6 @@
 .columns {
 
-    border: solid 1px #555555;
+    /*border: solid 1px #555555;*/
 }
 
 div {
@@ -58,7 +58,8 @@ canvas:hover {
 
 .paletteLabel {
     margin-bottom: 0;
-    font-weight: 700;
+    font-weight: 400;
+    text-align: justify;
 
 }
 
@@ -107,4 +108,37 @@ margin-left: 5%;
     width: 48%;
     margin-left: 1%;
     text-align: center;
+}
+
+#paletteTable {
+
+    width: 98%;
+    margin-left: 1%;
+
+}
+
+#paletteTable, tr {
+    border-bottom: 1px solid #E1E1E1;
+}
+
+
+#paletteTable .paletteTitle td {
+    text-align: center;
+    font-weight: 500;
+    border-bottom: none;
+    display: inline-block;
+    text-decoration: underline;
+
+}
+
+.paletteTitle {
+    border-bottom: none;
+    max-height: 35px;
+    display: inline-block;
+    width: 190%
+;
+}
+
+td input {
+    width: 90%;
 }

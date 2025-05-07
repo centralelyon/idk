@@ -43,12 +43,12 @@ function cloneCanvas(canvas) {
 }
 
 
-function rotateAndPaintImage ( context, image, angleInRad , positionX, positionY, axisX, axisY ) {
-    context.translate( positionX, positionY );
-    context.rotate( angleInRad );
-    context.drawImage( image, -axisX, -axisY );
-    context.rotate( -angleInRad );
-    context.translate( -positionX, -positionY );
+function rotateAndPaintImage(context, image, angleInRad, positionX, positionY, axisX, axisY) {
+    context.translate(positionX, positionY);
+    context.rotate(angleInRad);
+    context.drawImage(image, -axisX, -axisY);
+    context.rotate(-angleInRad);
+    context.translate(-positionX, -positionY);
 }
 
 
@@ -64,4 +64,17 @@ async function convertToCanvas(url) {
     cont.drawImage(img, 0, 0);
 
     return can
+}
+
+
+function getKeys(dataset) {
+    let res = new Set
+    for (let i = 0; i < dataset.length; i++) {
+        let tkeys = Object.keys(dataset[i])
+
+        for (let j = 0; j < tkeys.length; j++) {
+            res.add(tkeys[j]);
+        }
+    }
+    return Array.from(res);
 }

@@ -130,9 +130,19 @@ function drawList(marks, coords, params = {}, stroke) {
             if (params?.paletteSize === "uniform") {
                 w = w * ((+params.sizeVal) / 100);
                 h = h * ((+params.sizeVal) / 100);
+            } else if (params?.paletteSize === "linear") {
+                const dat = stroke.data[params.sizeEncodeKey]
+                if (dat) {
+                    const domain = d3.extent(dataset.map(d => +d[params.sizeEncodeKey]))
+                    let scale = d3.scaleLinear(domain, params.sizeScale.map(d => d / 100))
+                    w = w * scale(+dat);
+                    h = h * scale(+dat);
+                }
+
             }
         }
 
+        // let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, [w,h]);
         let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, marks[i]);
 
         x -= pt.x;
@@ -178,6 +188,9 @@ function drawList(marks, coords, params = {}, stroke) {
 function setAnchorPoint(anchorX, anchorY, percent, can) {
     let padding = 0.01
 
+    const w= can.width
+    const h= can.height
+
 
     if (!anchorY) {
         anchorY = "start"
@@ -192,20 +205,20 @@ function setAnchorPoint(anchorX, anchorY, percent, can) {
     }
 
 
-    let x = (can.width * percent) * padding
-    let y = (can.height * percent) * padding
+    let x = (w * percent) * padding
+    let y = (h * percent) * padding
 
     if (anchorX === "end") {
-        x = (can.width * percent) * (1 - padding)
+        x = (w * percent) * (1 - padding)
     } else if (anchorX === "middle") {
-        x = (can.width * percent) * 0.5
+        x = (w * percent) * 0.5
     }
 
 
     if (anchorY === "end") {
-        y = (can.height * percent) * (1 - padding)
+        y = (h * percent) * (1 - padding)
     } else if (anchorY === "middle") {
-        y = (can.height * percent) * 0.5
+        y = (h * percent) * 0.5
     }
 
     return {x: x, y: y}

@@ -6,6 +6,8 @@ let mouseDown = 0
 let currImg
 let viewDim
 
+let strokeId = -1
+
 let switchStrokes = true
 
 let paletteList = {}
@@ -56,6 +58,21 @@ function onMouseDown(e) {
     strokePoint = [xy.x, xy.y];
     mouseDown = 1;
 
+    strokeId++
+    let tdat = {}
+
+    if (dataset.length > 0 && dataset.length > strokeId) {
+        tdat = dataset[strokes.length];
+    }
+
+    strokes[strokeId] = {
+        start: [...strokePoint],
+        end: [...strokePoint],
+        data: tdat,
+        points: [[...strokePoint]]
+
+    }
+
 }
 
 function onMouseMove(e) {
@@ -65,8 +82,13 @@ function onMouseMove(e) {
         e.preventDefault()
         let xy = getMousePos(e);
         draw(cont, xy.x, xy.y);
+
         currStroke.push([...strokePoint])
         strokePoint = [xy.x, xy.y];
+
+        strokes[strokeId].points = [...currStroke]
+        strokes[strokeId].end = currStroke[currStroke.length - 1]
+        updateMainCanvas()
     }
 }
 
@@ -74,19 +96,19 @@ function onMouseUp() {
     mouseDown = 0
 
     strokePoint = []
-    let tdat = {}
+    /*    let tdat = {}
 
-    if (dataset.length > 0 && dataset.length > strokes.length) {
-        tdat = dataset[strokes.length];
-    }
-
-    strokes.push({
-            start: currStroke[0],
-            end: currStroke[currStroke.length - 1],
-            points: [...currStroke],
-            data: tdat
+        if (dataset.length > 0 && dataset.length > strokes.length) {
+            tdat = dataset[strokes.length];
         }
-    )
+
+        strokes.push({
+                start: currStroke[0],
+                end: currStroke[currStroke.length - 1],
+                points: [...currStroke],
+                data: tdat
+            }
+        )*/
     makeUpStuff(strokes[strokes.length - 1])
 
     currStroke = []
@@ -181,7 +203,30 @@ function init() {
 
         }
     })
+
+    fillTable()
+
 }
+
+function fillTable() {
+    let table = document.getElementById("datasetTable")
+
+    let headers = getKeys(dataset)
+    let mess = ""
+    for (let i = 0; i < headers.length; i++) {
+        mess += "<th>" + headers[i] + "</th>"
+    }
+    for (let i = 0; i < dataset.length; i++) {
+        let tmess = "<tr>"
+        for (const [key, val] of Object.entries(dataset[i])) {
+            tmess += `<td>${val}</td>`
+        }
+        mess += tmess + "</tr>"
+    }
+
+    table.innerHTML = mess;
+}
+
 
 function enableDragOnMarks() {
 
@@ -289,6 +334,9 @@ function importPalette(e) {
 
         loadEdit("", currPalette.event, platette)
 
+        updateMainCanvas()
+
+
     }
     reader.readAsText(e.target.files[0]);
 
@@ -318,6 +366,15 @@ function importData(e) {
         }
 
         dataset = res
+
+        fillTable()
+
+        for (let i = 0; i < strokes.length; i++) {
+            if (i < dataset.length) {
+                strokes[i].data = dataset[i]
+            }
+        }
+        updateMainCanvas()
     }
     reader.readAsText(e.target.files[0]);
 }
