@@ -17,6 +17,7 @@
     <script src="assets/js/markCanvas.js"></script>
     <script src="assets/js/paletteHandler.js"></script>
     <script src="assets/js/utils.js"></script>
+    <script src="assets/js/canvasEditor.js"></script>
     <script src="assets/js/index.js"></script>
 
 
@@ -38,6 +39,17 @@
             <img src="assets/images/buttons/database.png" class="lightBorder"
                  style="" onclick="fakeFile('dataLoader')"/>
         </div>
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="loadIdk" style="display: none;"/>
+            <img src="assets/images/buttons/import.png" class="lightBorder"
+                 style="" onclick="fakeFile('loadIdk')"/>
+        </div>
+        <div class="buttonImg" style="padding: 0;border: none">
+            <input type="file" name="img" id="exportIdk" style="display: none;"/>
+            <img src="assets/images/buttons/exportbis.png" class="lightBorder"
+                 style="" onclick="exportIdk()"/>
+        </div>
+
         <!--
                 <div class="buttonImg" style="padding: 0;border: none">
                     <input type="file" name="img" id="prev" style="display: none;"/>
@@ -71,9 +83,9 @@
                 </canvas>
             </div>
             <div style="width:100%;overflow-x: auto;">
-            <table id="datasetTable" style="width: 100%;border-top:solid 1px #555">
+                <table id="datasetTable" style="width: 100%;border-top:solid 1px #555">
 
-            </table>
+                </table>
             </div>
         </div>
         <div id="markCont" class="three columns"
@@ -111,10 +123,34 @@
                 </div>
                 <h4 id="paletteTitle" style="margin-top: 10px"> title</h4>
 
-                <div>
+                <div style="position: relative">
+                    <svg width="150" height="150" id="anchorSvg" class="hidden" viewBox="0 0 150 150"
+                         style="border: solid 1px #c82020;position: absolute">
+                        <g style="cursor: grab" id="anchorCursor">
+                            <circle style="stroke: #555;fill:rgba(85,85,85,0.1);stroke-width: 2px" cx="75" cy="75"
+                                    r="5"/>
+                            <circle style="" cx="75" cy="75" r="1"/>
+                        </g>
+
+
+                    </svg>
                     <canvas width="150" height="150" id="paletteCan" style="border: 1px solid #555555;">
 
                     </canvas>
+                    <div style="width:35px;position: absolute;top:64px;right:13%">
+                        <div class="buttonImg" style="padding: 0;border: none;position: relative;">
+                            <img src="assets/images/buttons/anchor.png" id="editAnchor" class="lightBorder"
+                                 style="width: 23px" onclick="setupAnchor()"/>
+                        </div>
+                        <div class="buttonImg" style="padding: 0;border: none;position: relative;">
+                            <img src="assets/images/buttons/eraser.png" id="editEraser" class="lightBorder"
+                                 style="width: 23px" onclick="setEraser()"/>
+                        </div>
+                        <div class="buttonImg" style="padding: 0;border: none;position: relative;">
+                            <img src="assets/images/buttons/stroke.png" id="editPen" class="selectedMode lightBorder"
+                                 style="width: 23px" onclick="setPen()"/>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="paletteControls">
@@ -141,7 +177,7 @@
                             </td>
                         </tr>
                         <tr>
-                        <tr class="paletteTitle">
+                      <!--  <tr class="paletteTitle">
                             <td colspan="2"><p>Anchor </p></td>
                         </tr>
                         <tr>
@@ -161,7 +197,7 @@
                                     <option value='end'> end</option>
                                 </select>
                             </td>
-                        </tr>
+                        </tr>-->
                         <tr class="paletteTitle">
                             <td colspan="2"><p>Orientation </p></td>
                         </tr>

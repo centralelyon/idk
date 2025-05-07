@@ -142,3 +142,8 @@ margin-left: 5%;
 td input {
     width: 90%;
 }
+
+.selectedMode {
+    border: 1px solid red !important;
+    background-color: rgba(50, 50, 50, 0.1);
+}

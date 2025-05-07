@@ -143,7 +143,8 @@ function drawList(marks, coords, params = {}, stroke) {
         }
 
         // let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, [w,h]);
-        let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, marks[i]);
+        // let pt = setAnchorPoint(params.anchorX, params.anchorY, params.sizeVal, marks[i]);
+        let pt = setAnchorPoint2(params.anchor, params.sizeVal, marks[i]);
 
         x -= pt.x;
         y -= pt.y;
@@ -184,12 +185,30 @@ function drawList(marks, coords, params = {}, stroke) {
 
 }
 
+function setAnchorPoint2 (anchor, percent, can) {
+    let padding = 0.01
+
+    const w = can.width
+    const h = can.height
+
+
+    if (!percent) {
+        percent = 1
+    } else {
+        percent = (+percent) / 100;
+    }
+
+    let x = (w * percent) * anchor[0]
+    let y = (h * percent) * anchor[1]
+
+    return {x: x, y: y}
+}
 
 function setAnchorPoint(anchorX, anchorY, percent, can) {
     let padding = 0.01
 
-    const w= can.width
-    const h= can.height
+    const w = can.width
+    const h = can.height
 
 
     if (!anchorY) {

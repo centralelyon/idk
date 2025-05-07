@@ -130,6 +130,69 @@ function draw(cont, x, y) {
     cont.closePath();
 }
 
+function importIdk(e) {
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+        let jsonObj = JSON.parse(e.target.result);
+        console.log(jsonObj);
+        strokes = Object.keys(jsonObj.strokes).map(d=>jsonObj.strokes[d]);
+
+        for (const [key, value] of Object.entries(jsonObj.paletteList)) {
+            let temp = jsonObj.paletteList[key];
+            if (temp.canvas) {
+                temp.canvas = await convertToCanvas(temp.canvas)
+            }
+            if (temp.ordinal) {
+                for (let [tkey, tval] of Object.entries(temp.ordinal)) {
+
+                    temp.ordinal[tkey] = await convertToCanvas(tval)
+                }
+
+            }
+
+
+        }
+
+        paletteList = jsonObj.paletteList;
+        dataset = jsonObj.dataset;
+
+        updateMainCanvas()
+        fillStrokes()
+        fillTable()
+
+    }
+    reader.readAsText(e.target.files[0]);
+}
+
+function exportIdk() {
+
+    let tpalette = {}
+
+    for (const [key, value] of Object.entries(paletteList)) {
+
+        tpalette[key] = {...value}
+
+        if (tpalette[key].canvas) {
+            tpalette[key].canvas = tpalette[key].canvas.toDataURL("image/png")
+        }
+        if (tpalette[key].ordinal) {
+            for (let [tkey, tval] of Object.entries(tpalette[key].ordinal)) {
+
+                tpalette[key].ordinal[tkey] = tval.toDataURL("image/png")
+            }
+
+        }
+    }
+    let res = {
+        strokes: {...strokes},
+        paletteList: tpalette,
+        dataset: dataset
+    }
+    download(JSON.stringify(res), "idk.json", "text/json");
+
+
+}
+
 function init() {
 
     // let container = document.getElementById("markCont")
@@ -147,6 +210,7 @@ function init() {
     document.getElementById("imgLoader").addEventListener("change", importImg);
     document.getElementById("dataLoader").addEventListener("change", importData);
     document.getElementById("importPalette").addEventListener("change", importPalette);
+    document.getElementById("loadIdk").addEventListener("change", importIdk);
     setup()
 
     can.ondragover = function (e) {

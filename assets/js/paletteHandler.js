@@ -24,7 +24,7 @@ function loadEdit(type, title, paletteData = {}) {
     let paletteKeys = Object.keys(paletteData);
 
 
-    let controlsId = ["anchorX", "anchorY", "rotate", "paletteSize", "sizeVal"];
+    let controlsId = ["rotate", "paletteSize", "sizeVal"];
 
     specControls.innerHTML = ""
     // " <p class='paletteLabel'> Ordinal Value : </p><input id='OrdinalRange' value='0' type='range' min='0' max='10'> <p class='palVal' id='ordVal'> 0</p>" +
@@ -66,6 +66,7 @@ function loadEdit(type, title, paletteData = {}) {
     currPalette = {
         anchorX: "start",
         anchorY: "start",
+        anchor: [0.5,0.5],
         rotate: "none",
         paletteSize: "uniform",
         sizeVal: "100",
@@ -89,7 +90,7 @@ function loadEdit(type, title, paletteData = {}) {
     paletteList[title] = currPalette;
 
     setPaletteEvents(title)
-
+    setCanEvents()
     let can = document.getElementById("paletteCan")
 
     can.setAttribute("value", title)
@@ -254,10 +255,12 @@ function setupOrdinal(id = "") {
 
 function setPaletteEvents(id, params = {}) {
 
+/*
     document.getElementById("anchorX").onchange = function () {
         paletteList[id].anchorX = this.value;
         updateMainCanvas()
     }
+*/
 
     document.getElementById("paletteType").onchange = function () {
         paletteList[id].type = this.value;
@@ -296,10 +299,10 @@ function setPaletteEvents(id, params = {}) {
 
     }
 
-    document.getElementById("anchorY").onchange = function () {
+/*    document.getElementById("anchorY").onchange = function () {
         paletteList[id].anchorY = this.value;
         updateMainCanvas()
-    }
+    }*/
     document.getElementById("rotate").onchange = function () {
         paletteList[id].rotate = this.value;
         updateMainCanvas()
