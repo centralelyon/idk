@@ -192,6 +192,9 @@ function setAnchorPoint2(anchor, percent, can) {
     const w = can.width
     const h = can.height
 
+    if (!anchor)
+        anchor = [0.5, 0.5]
+
 
     if (!percent) {
         percent = 1

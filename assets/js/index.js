@@ -21,8 +21,15 @@ let dataset = [
     {anxiety: 5}
 ]
 
+let databaseUri = "assets/data/"
+let paletteUri = "assets/palettes/"
+let dataset_list = [
+    "lollipops.json"
+]
 
-
+let fixedPalettes = [
+    "lollipops.json"
+]
 
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
@@ -137,8 +144,8 @@ function importIdk(e) {
     const reader = new FileReader();
     reader.onload = async function (e) {
         let jsonObj = JSON.parse(e.target.result);
-        console.log(jsonObj);
-        strokes = Object.keys(jsonObj.strokes).map(d=>jsonObj.strokes[d]);
+
+        strokes = Object.keys(jsonObj.strokes).map(d => jsonObj.strokes[d]);
 
         for (const [key, value] of Object.entries(jsonObj.paletteList)) {
             let temp = jsonObj.paletteList[key];
@@ -272,6 +279,60 @@ function init() {
     })
 
     fillTable()
+
+    let sel = document.getElementById("datasetList")
+
+    for (let i = 0; i < dataset_list.length; i++) {
+
+        sel.innerHTML += "<option value='"+dataset_list[i]+"'>" + dataset_list[i] + " </option>"
+    }
+
+    sel.onchange = async function (e) {
+
+        let val = this.value
+
+        if (val === "none") {
+            purge()
+        } else {
+            purge()
+            let json = await d3.json(databaseUri+val).then(async data => {
+                strokes = Object.keys(data.strokes).map(d => data.strokes[d]);
+
+                for (const [key, value] of Object.entries(data.paletteList)) {
+                    let temp = data.paletteList[key];
+                    if (temp.canvas) {
+                        temp.canvas = await convertToCanvas(temp.canvas)
+                    }
+                    if (temp.ordinal) {
+                        for (let [tkey, tval] of Object.entries(temp.ordinal)) {
+
+                            temp.ordinal[tkey] = await convertToCanvas(tval)
+                        }
+
+                    }
+
+
+                }
+
+                paletteList = data.paletteList;
+                dataset = data.dataset;
+
+                updateMainCanvas()
+                fillStrokes()
+                fillTable()
+
+
+            })
+        }
+    }
+
+
+    let sel2 = document.getElementById("fixedPaletteList")
+
+    for (let i = 0; i < fixedPalettes.length; i++) {
+
+        sel2.innerHTML += "<option value='"+fixedPalettes[i]+"'>" + fixedPalettes[i] + " </option>"
+    }
 
 }
 
