@@ -72,6 +72,7 @@ function onMouseUpMark(e) {
     currPalette = {
         anchorX: "start",
         anchorY: "start",
+        anchor: [0.5, 0.5],
         rotate: "none",
         paletteSize: "uniform",
         sizeVal: "100",
@@ -185,7 +186,7 @@ function drawList(marks, coords, params = {}, stroke) {
 
 }
 
-function setAnchorPoint2 (anchor, percent, can) {
+function setAnchorPoint2(anchor, percent, can) {
     let padding = 0.01
 
     const w = can.width

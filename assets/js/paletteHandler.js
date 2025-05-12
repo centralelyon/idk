@@ -66,7 +66,7 @@ function loadEdit(type, title, paletteData = {}) {
     currPalette = {
         anchorX: "start",
         anchorY: "start",
-        anchor: [0.5,0.5],
+        anchor: [0.5, 0.5],
         rotate: "none",
         paletteSize: "uniform",
         sizeVal: "100",
@@ -255,12 +255,12 @@ function setupOrdinal(id = "") {
 
 function setPaletteEvents(id, params = {}) {
 
-/*
-    document.getElementById("anchorX").onchange = function () {
-        paletteList[id].anchorX = this.value;
-        updateMainCanvas()
-    }
-*/
+    /*
+        document.getElementById("anchorX").onchange = function () {
+            paletteList[id].anchorX = this.value;
+            updateMainCanvas()
+        }
+    */
 
     document.getElementById("paletteType").onchange = function () {
         paletteList[id].type = this.value;
@@ -299,10 +299,10 @@ function setPaletteEvents(id, params = {}) {
 
     }
 
-/*    document.getElementById("anchorY").onchange = function () {
-        paletteList[id].anchorY = this.value;
-        updateMainCanvas()
-    }*/
+    /*    document.getElementById("anchorY").onchange = function () {
+            paletteList[id].anchorY = this.value;
+            updateMainCanvas()
+        }*/
     document.getElementById("rotate").onchange = function () {
         paletteList[id].rotate = this.value;
         updateMainCanvas()
@@ -411,6 +411,7 @@ async function json2PaletteData(json) {
     return {
         anchorX: "start",
         anchorY: "start",
+        anchor: [0.5, 0.5],
         ordinalKey: key,
         paletteSize: "uniform",
         paletteType: "all",

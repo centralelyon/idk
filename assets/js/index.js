@@ -21,6 +21,9 @@ let dataset = [
     {anxiety: 5}
 ]
 
+
+
+
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
 
 let taboo = 5
@@ -748,7 +751,7 @@ function fillStrokes() {
 
 
         tdat.innerHTML += "<div class='buttonImg'>" +
-            "<img src='/assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
+            "<img src='assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
             " </div>"
 
 
