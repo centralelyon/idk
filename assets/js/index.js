@@ -28,7 +28,7 @@ let dataset_list = [
 ]
 
 let fixedPalettes = [
-    "lollipops.json"
+    "palette_anxiety.json"
 ]
 
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
@@ -284,7 +284,7 @@ function init() {
 
     for (let i = 0; i < dataset_list.length; i++) {
 
-        sel.innerHTML += "<option value='"+dataset_list[i]+"'>" + dataset_list[i] + " </option>"
+        sel.innerHTML += "<option value='" + dataset_list[i] + "'>" + dataset_list[i] + " </option>"
     }
 
     sel.onchange = async function (e) {
@@ -295,7 +295,7 @@ function init() {
             purge()
         } else {
             purge()
-            let json = await d3.json(databaseUri+val).then(async data => {
+            let json = await d3.json(databaseUri + val).then(async data => {
                 strokes = Object.keys(data.strokes).map(d => data.strokes[d]);
 
                 for (const [key, value] of Object.entries(data.paletteList)) {
@@ -331,7 +331,26 @@ function init() {
 
     for (let i = 0; i < fixedPalettes.length; i++) {
 
-        sel2.innerHTML += "<option value='"+fixedPalettes[i]+"'>" + fixedPalettes[i] + " </option>"
+        sel2.innerHTML += "<option value='" + fixedPalettes[i] + "'>" + fixedPalettes[i] + " </option>"
+    }
+
+    sel2.onchange = async function (e) {
+        let val = this.value
+
+        if (val === "none") {
+            purge()
+        } else {
+
+            d3.json(paletteUri + val).then(async data => {
+                console.log(data);
+                let platette = await json2PaletteData(data)
+
+                loadEdit("", currPalette.event, platette)
+
+                updateMainCanvas()
+            })
+
+        }
     }
 
 }
