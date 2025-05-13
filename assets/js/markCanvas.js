@@ -253,8 +253,7 @@ function getAngle(params, stroke) {
     let rad = 0
 
 
-    if (params.event === "end") {
-
+    if (params.event === "end" &&stroke.points.length > 2) {
         rad = get_orr(stroke.points[stroke.points.length - 2], stroke.points[stroke.points.length - 1]);
 
     } else if (params.event === "start") {

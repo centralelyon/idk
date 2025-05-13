@@ -119,12 +119,20 @@ function onMouseUp() {
                 data: tdat
             }
         )*/
-    makeUpStuff(strokes[strokes.length - 1])
+    if (strokes[strokes.length - 1].points.length === 1) {
+        strokes.pop()
+        strokeId--
+
+    } else {
+        makeUpStuff(strokes[strokes.length - 1])
+
+
+        updateMainCanvas()
+        fillStrokes()
+    }
 
     currStroke = []
 
-    updateMainCanvas()
-    fillStrokes()
 }
 
 
@@ -166,9 +174,12 @@ function importIdk(e) {
         paletteList = jsonObj.paletteList;
         dataset = jsonObj.dataset;
 
+
         updateMainCanvas()
         fillStrokes()
         fillTable()
+        strokeId = strokes.length - 1
+        console.log(strokeId)
 
     }
     reader.readAsText(e.target.files[0]);
@@ -316,6 +327,7 @@ function init() {
 
                 paletteList = data.paletteList;
                 dataset = data.dataset;
+                strokeId = strokes.length - 1
 
                 updateMainCanvas()
                 fillStrokes()
@@ -659,6 +671,12 @@ function displayMarksV2() {
 
                     can.width = ref.width
                     can.height = ref.height
+
+                    let context = can.getContext('2d')
+
+                    context.font = "10 Arial";
+                    context.fillText("no data", can.width / 2, can.height / 2);
+
                 }
                 let marks = elem.map(d => can);
                 drawList(marks, elem, value, strokes[i])
