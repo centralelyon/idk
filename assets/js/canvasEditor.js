@@ -26,7 +26,7 @@ function setCanEvents() {
                 cont.globalCompositeOperation = 'destination-out';
             }
             if (editMode === "pen" || editMode === "eraser") {
-                console.log("dqsdqsdq");
+   
                 cont.beginPath();
                 cont.lineWidth = 1 + (editMode === "eraser" ? 2 : 0)
                 cont.moveTo(...editStroke);
