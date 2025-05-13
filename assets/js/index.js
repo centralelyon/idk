@@ -28,7 +28,8 @@ let dataset_list = [
 ]
 
 let fixedPalettes = [
-    "palette_anxiety.json"
+    "palette_anxiety.json",
+    "palette_how.json"
 ]
 
 let canList = ["start", "middle", "end", "angle1", "angle2", "angle3", "angle4", "angle5", "still", "slow", "normal", "speeding", "racing"]
