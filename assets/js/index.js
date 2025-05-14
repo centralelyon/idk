@@ -13,18 +13,12 @@ let switchStrokes = true
 let paletteList = {}
 
 let dataset = [
-    {anxiety: 3},
-    {anxiety: 5},
-    {anxiety: 4},
-    {anxiety: 7},
-    {anxiety: 6},
-    {anxiety: 5}
 ]
 
 let databaseUri = "assets/data/"
 let paletteUri = "assets/palettes/"
 let dataset_list = [
-    "lollipops.json"
+    "lollipop.json"
 ]
 
 let fixedPalettes = [
@@ -509,8 +503,7 @@ function importData(e) {
         // console.log(e.target.result);
         let rows = e.target.result.split('\n');
 
-        let data = rows.slice(1, rows.length).map(d => d.split(","));
-
+        let data = rows.slice(1, rows.length - 1).map(d => d.split(","))
         let keys = rows[0].split(",")
 
         let res = []
@@ -812,8 +805,12 @@ function updateMainCanvas() {
 function deleteStroke(id) {
 
     strokes.splice(id, 1);
-    fillStrokes()
+    strokeId--
+
     updateMainCanvas()
+    fillStrokes()
+
+    document.querySelectorAll(".content").forEach(d => d.style.display === "none")
 }
 
 function fillStrokes() {
@@ -842,15 +839,15 @@ function fillStrokes() {
 
             tdat.innerHTML += "" +
 
-                "<div>" +
+                "<div class='dataCont'>" +
                 "<p class='dataKey label'>" + key + "</p>" +
-                "<p class='dataVal label'>" + value + "</p>" +
+                "<p class='dataVal'>" + value + "</p>" +
                 "</div>"
         }
 
 
         tdat.innerHTML += "<div class='buttonImg'>" +
-            "<img src='assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
+            "<img style='width: 13px' src='assets/images/buttons/plus.png' onclick=' toogleAdd(" + i + ")' id='dataStroke_" + i + "' class='lightBorder dataPlus'/> " +
             " </div>"
 
 
@@ -860,7 +857,7 @@ function fillStrokes() {
             "" +
             "</div>" +
             "<div class='buttonImg'>" +
-            "<img src='assets/images/buttons/del.png'  onclick='deleteStroke(" + i + ")' class='lightBorder' >" +
+            "<img style='width: 15px;position: absolute;left:3px;top: 3px'  src='assets/images/buttons/del.png'  onclick='deleteStroke(" + i + ")' class='lightBorder' >" +
             /*           "<div>" +
                        "<p style='font-weight: 600'> Data</p>" +
                        "</div>" +*/
@@ -869,16 +866,18 @@ function fillStrokes() {
         tstroke.append(tdat)
 
         tstroke.onclick = function (e) {
-            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input") && !e.target.matches("button")) {
+            if (!e.target.classList.contains("dataPlus") && !e.target.matches("input") && !e.target.matches("img")) {
                 this.classList.toggle("active");
                 let id = this.getAttribute("id").split("_")[1]
 
                 let content = document.getElementById("tdat_" + id)
 
-                if (content.style.display === "block") {
-                    content.style.display = "none";
-                } else {
-                    content.style.display = "block";
+                if (content) {
+                    if (content.style.display === "block") {
+                        content.style.display = "none";
+                    } else {
+                        content.style.display = "block";
+                    }
                 }
             }
         }

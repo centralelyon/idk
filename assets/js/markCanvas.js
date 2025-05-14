@@ -127,6 +127,28 @@ function drawList(marks, coords, params = {}, stroke) {
         let x = coords[i][0]
         let y = coords[i][1]
 
+        if (params?.colorType) {
+            if (params?.colorType === "uniform") {
+                if (params?.colorVal) {
+                    const tcol = hexToRgb(params?.colorVal)
+                    marks[i] = toColor(marks[i], tcol.r, tcol.g, tcol.b, 210)
+                }
+
+            } else if (params?.colorType === "ordinal") {
+                if (params?.colorVals && params?.colorKey) {
+                    if (stroke?.data?.[params.colorKey]) {
+                        const tcol = hexToRgb(stroke.data[params.colorKey])
+                        console.log(tcol);
+                        marks[i] = toColor(marks[i], tcol.r, tcol.g, tcol.b, 210)
+                    }
+
+
+                }
+            }
+
+
+        }
+
         if (params?.paletteSize) {
             if (params?.paletteSize === "uniform") {
                 w = w * ((+params.sizeVal) / 100);
@@ -253,7 +275,7 @@ function getAngle(params, stroke) {
     let rad = 0
 
 
-    if (params.event === "end" &&stroke.points.length > 2) {
+    if (params.event === "end" && stroke.points.length > 2) {
         rad = get_orr(stroke.points[stroke.points.length - 2], stroke.points[stroke.points.length - 1]);
 
     } else if (params.event === "start") {

@@ -26,7 +26,7 @@ function setCanEvents() {
                 cont.globalCompositeOperation = 'destination-out';
             }
             if (editMode === "pen" || editMode === "eraser") {
-   
+
                 cont.beginPath();
                 cont.lineWidth = 1 + (editMode === "eraser" ? 2 : 0)
                 cont.moveTo(...editStroke);
@@ -43,7 +43,11 @@ function setCanEvents() {
                     paletteList[key].canvas = cloneCanvas(cont.canvas);
                 } else if (type === "ordinal") {
                     let n = document.getElementById("markScale").value
-                    paletteList[key].ordinal[n] = cloneCanvas(cont.canvas);
+                    if (!paletteList[key].ordinal) {
+                        paletteList[key].ordinal = {}
+                    }
+                    let tkey = paletteList[key].ordinalKeys[n]
+                    paletteList[key].ordinal[tkey] = cloneCanvas(cont.canvas);
                 }
 
 
@@ -89,7 +93,7 @@ function setCanEvents() {
             let dat = paletteList[currPalette.event];
 
 
-            dat.anchor = [xy.x/150, xy.y/150]; //TODO: this needs to be resilient to canvas size changes
+            dat.anchor = [xy.x / 150, xy.y / 150]; //TODO: this needs to be resilient to canvas size changes
 
             updateMainCanvas()
         }

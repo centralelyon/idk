@@ -1,4 +1,5 @@
 let currPalette;
+let ordinalStringKeys = []
 
 function loadEdit(type, title, paletteData = {}) {
 
@@ -92,7 +93,8 @@ function loadEdit(type, title, paletteData = {}) {
     setPaletteEvents(title)
     setCanEvents()
     let can = document.getElementById("paletteCan")
-
+    let cont = can.getContext("2d")
+    cont.clearRect(0, 0, can.width, can.height)
     can.setAttribute("value", title)
     if (currPalette.type === "ordinal") {
         let sel = document.getElementById("paletteType")
@@ -204,20 +206,7 @@ function switch2strokes() {
 
 
 function getRange(key) {
-
-    let min = dataset[0][key]
-    let max = dataset[0][key]
-    for (let i = 1; i < dataset.length; i++) {
-
-        if (dataset[i][key] < min) {
-            min = dataset[i][key]
-        }
-
-        if (dataset[i][key] > max) {
-            max = dataset[i][key]
-        }
-    }
-    return [min, max];
+    return [...new Set(dataset.map(d => d[key]))].filter(d => d !== undefined)
 }
 
 
@@ -239,28 +228,112 @@ function setupOrdinal(id = "") {
         select.value = tkeys[tid];
     } else {
         range = getRange(tkeys[0]);
+        tid = 0
     }
 
+    paletteList[currPalette.event].ordinalKeys = range
+    paletteList[currPalette.event].ordinalKey = tkeys[tid]
 
     let rangElem = document.getElementById("markScale");
     let valElem = document.getElementById("markScaleValue");
 
-    rangElem.value = range[0]
+    rangElem.value = 0
     valElem.innerHTML = range[0]
 
-    rangElem.setAttribute("min", range[0]);
-    rangElem.setAttribute("max", range[1]);
-    rangElem.setAttribute("value", range[0]);
+    rangElem.setAttribute("min", 0);
+    rangElem.setAttribute("max", range.length - 1);
+    rangElem.setAttribute("value", 0);
 }
 
 function setPaletteEvents(id, params = {}) {
 
-    /*
-        document.getElementById("anchorX").onchange = function () {
-            paletteList[id].anchorX = this.value;
-            updateMainCanvas()
+    document.getElementById("colorPaletteKeys").oninput = function () {
+        let cont = document.getElementById("colorPaletteDataRows")
+        cont.innerHTML = ""
+
+        let range = getRange(this.value);
+        for (let i = 0; i < range.length; i++) {
+
+            let tdiv = document.createElement("div");
+            tdiv.innerHTML = "<div class='colorCell'>" + range[i] + "</div>" +
+                "<div class='colorCell'><input type='color'></div>"
+
+            cont.appendChild(tdiv);
         }
-    */
+
+
+        paletteList[id].colorKey = this.value
+    }
+
+
+    document.getElementById("colorPalette").oninput = function () {
+        paletteList[id].colorType = this.value
+        if (this.value === "ordinal") {
+
+            document.getElementById("colorPaletteDataRows").classList.remove("hidden");
+            document.getElementById("colorPaletteVal").classList.add("hidden");
+
+            let select = document.getElementById("colorPaletteKeys");
+            select.classList.remove("hidden");
+            let tkeys = Object.keys(dataset[0]) //TODO: Get all keys if they may vary from datarows
+
+            select.innerHTML = ""
+            for (let i = 0; i < tkeys.length; i++) {
+                select.innerHTML += "<option value='" + tkeys[i] + "'>" + tkeys[i] + "</option>"
+            }
+
+            let cont = document.getElementById("colorPaletteDataRows")
+            cont.innerHTML = ""
+
+            let range = getRange(tkeys[0]);
+            paletteList[id].colorKey = tkeys[0]
+            paletteList[id].colorVals = {}
+            for (let i = 0; i < range.length; i++) {
+                paletteList[id].colorVals[range[i]] = "#000000"
+                let tdiv = document.createElement("div");
+                tdiv.innerHTML = "<div class='colorCell'>" + range[i] + "</div>" +
+                    "<div class='colorCell'><input class='colorVal' key='" + range[i] + "' type='color'></div>"
+
+                cont.appendChild(tdiv);
+
+            }
+
+            document.querySelectorAll(".colorVal").forEach(d =>
+                d.oninput = function () {
+
+                    let val = d.value
+                    let key = d.getAttribute("key")
+
+                    paletteList[id].colorVals[key] = val
+                    updateMainCanvas()
+                }
+            )
+
+        } else if (this.value === "default") {
+            document.getElementById("colorPaletteDataRows").classList.add("hidden");
+            document.getElementById("colorPaletteKeys").classList.add("hidden");
+            document.getElementById("colorPaletteVal").classList.add("hidden");
+        } else if (this.value === "uniform") {
+            document.getElementById("colorPaletteDataRows").classList.add("hidden");
+            document.getElementById("colorPaletteKeys").classList.add("hidden");
+            document.getElementById("colorPaletteVal").classList.remove("hidden");
+
+            paletteList[id].colorVal = "#000000"
+        }
+
+        updateMainCanvas()
+    }
+
+    document.getElementById("colorPaletteVal").oninput = function () {
+        paletteList[id].colorVal = this.value
+        updateMainCanvas()
+    }
+
+    document.getElementById("paletteDataKey").onchange = function () {
+        setupOrdinal(this.value);
+
+        updateMainCanvas()
+    }
 
     document.getElementById("paletteType").onchange = function () {
         paletteList[id].type = this.value;
@@ -268,19 +341,16 @@ function setPaletteEvents(id, params = {}) {
         if (this.value === "all") {
             document.querySelectorAll(".ordinalControl").forEach(d => d.classList.add("hidden"))
         } else if (this.value === "ordinal") {
-
-
             setupOrdinal()
-
         }
-
 
         updateMainCanvas()
     }
 
     document.getElementById("markScale").oninput = function () {
         const num = +this.value;
-        document.getElementById("markScaleValue").innerHTML = "" + num
+        let idx = paletteList[id].ordinalKeys[num]
+        document.getElementById("markScaleValue").innerHTML = "" + paletteList[id].ordinalKeys[num]
 
         let scale = paletteList[id].ordinal
 
@@ -293,8 +363,9 @@ function setPaletteEvents(id, params = {}) {
 
         cont.clearRect(0, 0, can.width, can.height)
 
-        if (scale[num]) {
-            cont.drawImage(scale[num], 0, 0, can.width, can.height);
+
+        if (scale[idx]) {
+            cont.drawImage(scale[idx], 0, 0, can.width, can.height);
         }
 
     }
