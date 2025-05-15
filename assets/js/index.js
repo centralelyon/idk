@@ -12,8 +12,7 @@ let switchStrokes = true
 
 let paletteList = {}
 
-let dataset = [
-]
+let dataset = []
 
 let databaseUri = "assets/data/"
 let paletteUri = "assets/palettes/"
@@ -798,6 +797,7 @@ function updateMainCanvas() {
 
     displayStrokes()
     displayMarksV2()
+    fillStrokesCanvas()
     // displayMarks()
 }
 
@@ -861,6 +861,11 @@ function fillStrokes() {
             /*           "<div>" +
                        "<p style='font-weight: 600'> Data</p>" +
                        "</div>" +*/
+            "</div>" +
+            "<div class='strokeCanList'>" +
+            "<canvas stroke='" + i + "' type='start' class='stCan previewCan'></canvas>" +
+            "<canvas stroke='" + i + "' type='middle' class='mdCan  previewCan'></canvas>" +
+            "<canvas stroke='" + i + "' type='end' class='enCan  previewCan'></canvas>" +
             "</div>"
 
         tstroke.append(tdat)
@@ -885,8 +890,58 @@ function fillStrokes() {
 
         cont.appendChild(tstroke)
     }
+    fillStrokesCanvas()
 }
 
+
+function fillStrokesCanvas() {
+
+    let pals = Object.keys(paletteList)
+    let conv = {
+        "end": ".enCan",
+        "start": ".stCan",
+        "middle": ".mdCan",
+    }
+
+    for (let i = 0; i < pals.length; i++) {
+
+        document.querySelectorAll(conv[pals[i]]).forEach(d => {
+            const stId = d.getAttribute("stroke")
+            const cont = d.getContext("2d")
+            let mark = getMark(paletteList[pals[i]], strokes[stId])
+            cont.fillStyle = "#FFF"
+            cont.fillRect(0, 0, d.width, d.height)
+            cont.drawImage(mark, 0, 0, d.width, d.height)
+        })
+
+    }
+}
+
+function getMark(palette, stroke) {
+
+    if (palette.type === "all") {
+        return palette.canvas
+    } else if (palette.type === "ordinal") {
+        if (palette.ordinalKey) {
+            const tval = stroke.data[palette.ordinalKey]
+            if (tval) {
+                if (palette.ordinal[tval])
+                    return palette.ordinal[tval]
+            }
+        }
+
+
+    }
+    let none = document.createElement("canvas")
+    none.width = 50
+    none.height = 50
+
+    let cont = none.getContext("2d")
+    cont.fillStyle = "#FFF"
+    cont.fillRect(0, 0, none.width, none.height)
+    return none
+
+}
 
 function toogleAdd(id) {
 

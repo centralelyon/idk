@@ -83,7 +83,7 @@ canvas:hover {
     outline: none;
     font-size: 15px;
     position: relative;
-    height: 30px;
+    height: 56px;
 }
 
 .active {
@@ -106,7 +106,7 @@ canvas:hover {
 }
 
 .formData {
-margin-left: 5%;
+    margin-left: 5%;
 
 }
 
@@ -148,8 +148,7 @@ margin-left: 5%;
     border-bottom: none;
     max-height: 35px;
     display: inline-block;
-    width: 190%
-;
+    width: 190%;
 }
 
 td input {
@@ -170,4 +169,24 @@ td input {
     width: 50%;
     display: inline-block;
     vertical-align: top;
+}
+
+.previewCan {
+    width: 25px;
+    height: 25px;
+    border: solid 1px #555;
+    display:  inline-block;
+
+}
+
+.strokeCanList {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    align-items: end;
+    position: absolute;
+    top: 10px;
+
 }
