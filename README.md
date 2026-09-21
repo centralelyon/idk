@@ -1,4 +1,4 @@
-# Integrated Design Kit (IDK
+# Integrated Design Kit (IDK)
 
 A interactive interface to draw strokes, and bound images and data to it based on events (e.g. speed threshold, angles, ..).
 
